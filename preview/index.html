@@ -735,7 +735,7 @@ function model(k) {
   return m;
 }
 function kName(k) {
-  if (k.k === 'f' || k.k === 'p' || k.o) return (S.lang === 'ta' && k.ta) ? k.ta : (k.en || '');
+  if (k.k === 'f' || k.k === 'p' || k.o || /^c-/.test(k.i)) return (S.lang === 'ta' && k.ta) ? k.ta : (k.en || '');
   return KE.name(k.L, S.lang) + ' · ' + (k.k === 'b' ? t('kambi') : t('sikku')) + ' ' + k.no;
 }
 function allTags(k) { var u = U[k.i]; var a = (k.t || []).slice(); if (u && u.tags) u.tags.forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); return a; }
