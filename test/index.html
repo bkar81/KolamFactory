@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kolam Factory · 3 test kolams</title><meta name="theme-color" content="#2a170b">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#1c120b;color:#f6f1e7;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif}
+header{padding:calc(env(safe-area-inset-top) + 14px) 16px 6px}
+h1{margin:0;font-size:21px}
+header p{margin:4px 0 0;color:#cbb9a3;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;position:sticky;top:0;background:#1c120bee;z-index:2}
+.bar button{height:40px;padding:0 14px;border-radius:20px;border:1px solid #ffffff22;background:#2c1d12;color:#f6f1e7;font:inherit}
+.bar button.on{background:#f4b942;color:#1d1206;border-color:transparent;font-weight:600}
+.k{margin:10px 12px 22px;background:#2c1d12;border-radius:20px;overflow:hidden;border:1px solid #ffffff14}
+.k .fl{aspect-ratio:1/1;position:relative}
+.k svg{position:absolute;inset:0;width:100%;height:100%}
+.wood{background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 8%,transparent 92%,rgba(0,0,0,.25)),repeating-linear-gradient(0deg,#4e2d16 0,#5a3519 9px,#4a2a14 15px,#603a1c 24px,#4e2d16 33px),#4e2d16}
+.black{background:#070707}.navy{background:#0f1d42}.maroon{background:#5c1020}
+.k .meta{padding:12px 14px 14px;display:flex;align-items:center;gap:10px}
+.k .meta div{flex:1}
+.k b{display:block;font-size:16px}
+.k small{color:#cbb9a3}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:#f4b942;color:#1d1206;display:grid;place-items:center;flex:none}
+.play svg{width:24px;height:24px;position:static}
+footer{padding:10px 16px 40px;color:#a8957f;font-size:13px}
+@media(min-width:900px){main{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 8px}}
+</style></head><body>
+<header><h1 id="t1">3 test kolams</h1><p id="t2">Redrawn from the wood-floor sheet. Tap ▶ to watch each one drawn slowly, the way it is drawn by hand.</p></header>
+<div class="bar">
+<button id="spd" data-s="1">Speed: slow</button>
+<button class="bgb on" data-b="wood">Wood</button><button class="bgb" data-b="black">Black</button><button class="bgb" data-b="navy">Navy</button><button class="bgb" data-b="maroon">Maroon</button>
+<button id="lang">தமிழ்</button>
+</div>
+<main id="list"></main>
+<footer>Kolam Factory test page · BYK · All Rights Reserved · bkar.dev@gmail.com</footer>
+<script>
+var DATA={"kolams":[{"id":"sheet-1","en":"2-4-4-2 Sikku \u00b7 Fish chain","ta":"2-4-4-2 \u0b9a\u0bbf\u0b95\u0bcd\u0b95\u0bc1 \u00b7 \u0bae\u0bc0\u0ba9\u0bcd \u0b9a\u0b99\u0bcd\u0b95\u0bbf\u0bb2\u0bbf","lines":["M0.75 -0.25A0.354 0.354 0 0 1 1.25 -0.25L1.75 0.25L2.25 0.75L2.75 1.25A0.354 0.354 0 0 0 3.25 1.25A0.354 0.354 0 0 0 3.25 0.75A0.354 0.354 0 0 0 2.75 0.75L2.25 1.25L1.75 1.75L1.25 2.25A0.354 0.354 0 0 1 0.75 2.25L0.25 1.75A0.354 0.354 0 0 0 -0.25 1.75A0.354 0.354 0 0 0 -0.25 2.25A0.354 0.354 0 0 0 0.25 2.25L0.75 1.75A0.354 0.354 0 0 1 1.25 1.75L1.75 2.25L2.25 2.75A0.354 0.354 0 0 1 2.25 3.25A0.354 0.354 0 0 1 1.75 3.25L1.25 2.75A0.354 0.354 0 0 0 0.75 2.75A0.354 0.354 0 0 0 0.75 3.25A0.354 0.354 0 0 0 1.25 3.25L1.75 2.75L2.25 2.25L2.75 1.75A0.354 0.354 0 0 1 3.25 1.75A0.354 0.354 0 0 1 3.25 2.25A0.354 0.354 0 0 1 2.75 2.25L2.25 1.75L1.75 1.25L1.25 0.75A0.354 0.354 0 0 0 0.75 0.75L0.25 1.25A0.354 0.354 0 0 1 -0.25 1.25A0.354 0.354 0 0 1 -0.25 0.75A0.354 0.354 0 0 1 0.25 0.75L0.75 1.25A0.354 0.354 0 0 0 1.25 1.25L1.75 0.75L2.25 0.25A0.354 0.354 0 0 0 2.25 -0.25A0.354 0.354 0 0 0 1.75 -0.25L1.25 0.25A0.354 0.354 0 0 1 0.75 0.25A0.354 0.354 0 0 1 0.75 -0.25Z"],"dots":[[1,0],[2,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[1,3],[2,3]],"from":"row 1, kolam 5","n":1},{"id":"sheet-2","en":"2-4-4-2 Sikku \u00b7 Diamond net","ta":"2-4-4-2 \u0b9a\u0bbf\u0b95\u0bcd\u0b95\u0bc1 \u00b7 \u0bb5\u0bc8\u0bb0 \u0bb5\u0bb2\u0bc8","lines":["M0.75 -0.25A0.354 0.354 0 0 1 1.25 -0.25A0.354 0.354 0 0 1 1.25 0.25L0.75 0.75L0.25 1.25A0.354 0.354 0 0 1 -0.25 1.25A0.354 0.354 0 0 1 -0.25 0.75A0.354 0.354 0 0 1 0.25 0.75L0.75 1.25L1.25 1.75L1.75 2.25L2.25 2.75A0.354 0.354 0 0 1 2.25 3.25A0.354 0.354 0 0 1 1.75 3.25L1.25 2.75A0.354 0.354 0 0 0 0.75 2.75A0.354 0.354 0 0 0 0.75 3.25A0.354 0.354 0 0 0 1.25 3.25L1.75 2.75L2.25 2.25L2.75 1.75L3.25 1.25A0.354 0.354 0 0 0 3.25 0.75A0.354 0.354 0 0 0 2.75 0.75A0.354 0.354 0 0 0 2.75 1.25L3.25 1.75A0.354 0.354 0 0 1 3.25 2.25A0.354 0.354 0 0 1 2.75 2.25L2.25 1.75L1.75 1.25L1.25 0.75L0.75 0.25A0.354 0.354 0 0 1 0.75 -0.25Z","M1.75 -0.25A0.354 0.354 0 0 1 2.25 -0.25A0.354 0.354 0 0 1 2.25 0.25L1.75 0.75L1.25 1.25L0.75 1.75L0.25 2.25A0.354 0.354 0 0 1 -0.25 2.25A0.354 0.354 0 0 1 -0.25 1.75A0.354 0.354 0 0 1 0.25 1.75L0.75 2.25A0.354 0.354 0 0 0 1.25 2.25L1.75 1.75L2.25 1.25A0.354 0.354 0 0 0 2.25 0.75L1.75 0.25A0.354 0.354 0 0 1 1.75 -0.25Z"],"dots":[[1,0],[2,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[1,3],[2,3]],"from":"row 5, kolam 5","n":2},{"id":"sheet-3","en":"2-4-4-2 Sikku \u00b7 Woven star","ta":"2-4-4-2 \u0b9a\u0bbf\u0b95\u0bcd\u0b95\u0bc1 \u00b7 \u0baa\u0bbf\u0ba9\u0bcd\u0ba9\u0bb2\u0bcd \u0ba8\u0b9f\u0bcd\u0b9a\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bae\u0bcd","lines":["M1.424 -0.074C1.342 -0.137 1.316 -0.165 1.261 -0.201C1.206 -0.236 1.151 -0.272 1.094 -0.287C1.036 -0.302 0.973 -0.302 0.916 -0.292C0.860 -0.282 0.798 -0.265 0.754 -0.226C0.710 -0.187 0.676 -0.123 0.652 -0.058C0.629 0.007 0.620 0.091 0.612 0.165C0.603 0.239 0.602 0.310 0.602 0.383C0.602 0.456 0.607 0.531 0.612 0.602C0.617 0.672 0.622 0.726 0.632 0.805C0.642 0.883 0.651 0.997 0.673 1.074C0.695 1.151 0.709 1.218 0.764 1.266C0.819 1.315 0.923 1.363 1.002 1.363C1.082 1.363 1.185 1.322 1.241 1.266C1.297 1.211 1.338 1.107 1.338 1.028C1.338 0.948 1.297 0.845 1.241 0.789C1.185 0.734 1.077 0.697 1.002 0.693C0.928 0.689 0.856 0.742 0.794 0.764C0.733 0.786 0.692 0.788 0.632 0.825C0.572 0.861 0.509 0.912 0.434 0.982C0.359 1.052 0.265 1.147 0.180 1.246C0.096 1.345 -0.010 1.494 -0.074 1.576C-0.137 1.658 -0.165 1.684 -0.201 1.739C-0.236 1.794 -0.272 1.849 -0.287 1.906C-0.302 1.964 -0.302 2.027 -0.292 2.084C-0.282 2.140 -0.265 2.202 -0.226 2.246C-0.187 2.290 -0.123 2.324 -0.058 2.348C0.007 2.371 0.091 2.380 0.165 2.388C0.239 2.397 0.310 2.398 0.383 2.398C0.456 2.398 0.531 2.393 0.602 2.388C0.672 2.383 0.726 2.378 0.805 2.368C0.883 2.358 0.997 2.349 1.074 2.327C1.151 2.305 1.218 2.291 1.266 2.236C1.315 2.181 1.363 2.077 1.363 1.998C1.363 1.918 1.322 1.815 1.266 1.759C1.211 1.703 1.107 1.662 1.028 1.662C0.948 1.662 0.845 1.703 0.789 1.759C0.734 1.815 0.697 1.923 0.693 1.998C0.689 2.072 0.742 2.144 0.764 2.206C0.786 2.267 0.788 2.308 0.825 2.368C0.861 2.428 0.912 2.491 0.982 2.566C1.052 2.641 1.147 2.735 1.246 2.820C1.345 2.904 1.494 3.010 1.576 3.074C1.658 3.137 1.684 3.165 1.739 3.200C1.794 3.236 1.849 3.272 1.906 3.287C1.964 3.302 2.027 3.302 2.084 3.292C2.140 3.282 2.202 3.265 2.246 3.226C2.290 3.187 2.324 3.123 2.348 3.058C2.371 2.993 2.380 2.909 2.388 2.835C2.397 2.761 2.398 2.689 2.398 2.617C2.398 2.544 2.393 2.469 2.388 2.398C2.383 2.328 2.378 2.274 2.368 2.195C2.358 2.117 2.349 2.003 2.327 1.926C2.305 1.849 2.291 1.782 2.236 1.734C2.181 1.685 2.077 1.637 1.998 1.637C1.918 1.637 1.815 1.678 1.759 1.734C1.703 1.789 1.662 1.893 1.662 1.972C1.662 2.052 1.703 2.155 1.759 2.211C1.815 2.267 1.923 2.303 1.998 2.307C2.072 2.311 2.144 2.258 2.206 2.236C2.267 2.214 2.308 2.212 2.368 2.175C2.428 2.139 2.491 2.088 2.566 2.018C2.641 1.948 2.735 1.853 2.820 1.754C2.904 1.655 3.010 1.506 3.074 1.424C3.137 1.342 3.165 1.316 3.200 1.261C3.236 1.206 3.272 1.151 3.287 1.094C3.302 1.036 3.302 0.973 3.292 0.916C3.282 0.860 3.265 0.798 3.226 0.754C3.187 0.710 3.123 0.676 3.058 0.652C2.993 0.629 2.909 0.620 2.835 0.612C2.761 0.603 2.689 0.602 2.617 0.602C2.544 0.602 2.469 0.607 2.398 0.612C2.328 0.617 2.274 0.622 2.195 0.632C2.117 0.642 2.003 0.651 1.926 0.673C1.849 0.695 1.782 0.709 1.734 0.764C1.685 0.819 1.637 0.923 1.637 1.002C1.637 1.082 1.678 1.185 1.734 1.241C1.789 1.297 1.893 1.338 1.972 1.338C2.052 1.338 2.155 1.297 2.211 1.241C2.267 1.185 2.303 1.077 2.307 1.002C2.311 0.928 2.258 0.856 2.236 0.794C2.214 0.733 2.212 0.692 2.175 0.632C2.139 0.572 2.088 0.509 2.018 0.434C1.948 0.359 1.853 0.265 1.754 0.180C1.655 0.096 1.506 -0.010 1.424 -0.074Z","M1.957 -0.419C1.865 -0.417 1.817 -0.400 1.728 -0.343C1.640 -0.285 1.542 -0.158 1.424 -0.074C1.305 0.011 1.155 0.089 1.018 0.165C0.881 0.241 0.741 0.327 0.602 0.383C0.462 0.439 0.305 0.466 0.180 0.500C0.055 0.534 -0.061 0.549 -0.150 0.586C-0.239 0.624 -0.308 0.647 -0.353 0.723C-0.398 0.799 -0.420 0.952 -0.419 1.043C-0.417 1.135 -0.400 1.183 -0.343 1.272C-0.285 1.360 -0.158 1.458 -0.074 1.576C0.011 1.695 0.089 1.845 0.165 1.982C0.241 2.119 0.327 2.259 0.383 2.398C0.439 2.538 0.466 2.695 0.500 2.820C0.534 2.945 0.549 3.061 0.586 3.150C0.624 3.239 0.647 3.308 0.723 3.353C0.799 3.398 0.952 3.421 1.043 3.419C1.135 3.417 1.183 3.400 1.272 3.343C1.360 3.285 1.458 3.158 1.576 3.074C1.695 2.989 1.845 2.911 1.982 2.835C2.119 2.759 2.259 2.673 2.398 2.617C2.538 2.561 2.695 2.534 2.820 2.500C2.945 2.466 3.061 2.451 3.150 2.414C3.239 2.377 3.308 2.353 3.353 2.277C3.398 2.200 3.421 2.048 3.419 1.957C3.417 1.865 3.400 1.817 3.343 1.728C3.285 1.640 3.158 1.542 3.074 1.424C2.989 1.305 2.911 1.155 2.835 1.018C2.759 0.881 2.673 0.741 2.617 0.602C2.561 0.462 2.534 0.305 2.500 0.180C2.466 0.055 2.451 -0.061 2.414 -0.150C2.377 -0.239 2.353 -0.308 2.277 -0.353C2.200 -0.398 2.048 -0.420 1.957 -0.419Z"],"dots":[[1,0],[2,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[1,3],[2,3]],"from":"row 2, kolam 3","n":2}],"vb":[-0.75,-0.75,4.5,4.5]};
+var LINE='#f6f1e7',SP=[[1,'slow','மெதுவாக'],[2,'medium','நடுத்தரம்'],[4,'fast','வேகமாக']],spi=0,ta=false;
+function svgFor(k,hidden){var v=DATA.vb,s='<svg viewBox="'+v.join(' ')+'" preserveAspectRatio="xMidYMid meet"><g>';
+k.lines.forEach(function(d){s+='<path class="ln" d="'+d+'" fill="none" stroke="'+LINE+'" stroke-width="0.085" stroke-linecap="round" stroke-linejoin="round"'+(hidden?' style="opacity:0"':'')+'/>';});
+k.dots.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="0.07" fill="'+LINE+'"/>';});
+return s+'<circle class="tip" r="0.09" fill="#f4b942" style="opacity:0"/></g></svg>';}
+var PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',STOP='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+var list=document.getElementById('list');
+DATA.kolams.forEach(function(k,i){
+ var c=document.createElement('section');c.className='k';
+ c.innerHTML='<div class="fl wood">'+svgFor(k)+'</div><div class="meta"><div><b class="nm"></b><small class="sb"></small></div><button class="play" aria-label="Play">'+PLAY+'</button></div>';
+ list.appendChild(c);k.el=c;
+ c.querySelector('.play').onclick=function(){if(k.raf){stop(k);}else play(k);};
+});
+function labels(){DATA.kolams.forEach(function(k,i){k.el.querySelector('.nm').textContent=ta?k.ta:k.en;k.el.querySelector('.sb').textContent=(ta?'12 புள்ளி · ':'12 dots · ')+(k.n===1?(ta?'ஒற்றைக் கோடு':'one line'):(ta?k.n+' கோடுகள்':k.n+' lines'))+(ta?' · தாள் ':' · sheet ')+k.from.replace('row',ta?'வரிசை':'row').replace('kolam',ta?'கோலம்':'kolam');});
+ document.getElementById('t1').textContent=ta?'3 சோதனைக் கோலங்கள்':'3 test kolams';
+ document.getElementById('t2').textContent=ta?'மரத் தரைத் தாளிலிருந்து மீண்டும் வரைந்தவை. ▶ தொட்டு, கையால் போடுவது போல மெதுவாக வரைவதைப் பாருங்கள்.':'Redrawn from the wood-floor sheet. Tap ▶ to watch each one drawn slowly, the way it is drawn by hand.';
+ document.getElementById('lang').textContent=ta?'English':'தமிழ்';
+ document.getElementById('spd').textContent=(ta?'வேகம்: ':'Speed: ')+SP[spi][ta?2:1];}
+function stop(k){cancelAnimationFrame(k.raf);k.raf=0;k.el.querySelector('.play').innerHTML=PLAY;k.el.querySelector('.fl').innerHTML=svgFor(k);}
+function play(k){
+ var fl=k.el.querySelector('.fl');fl.innerHTML=svgFor(k,true);
+ var ps=[].slice.call(fl.querySelectorAll('.ln')),tip=fl.querySelector('.tip');
+ var L=ps.map(function(p){return p.getTotalLength();}),tot=L.reduce(function(a,b){return a+b;},0);
+ ps.forEach(function(p,i){p.style.strokeDasharray=L[i]+' '+(L[i]+1);p.style.strokeDashoffset=L[i];p.style.opacity=1;});
+ var pos=0,last=performance.now();k.el.querySelector('.play').innerHTML=STOP;
+ function fr(now){var dt=Math.min(.1,(now-last)/1000);last=now;pos+=dt*1.4*SP[spi][0];
+  var acc=0;ps.forEach(function(p,i){var v=Math.max(0,Math.min(L[i],pos-acc));p.style.strokeDashoffset=L[i]-v;if(v>0&&v<L[i]){var q=p.getPointAtLength(v);tip.setAttribute('cx',q.x);tip.setAttribute('cy',q.y);tip.style.opacity=1;}acc+=L[i];});
+  if(pos>=tot){tip.style.opacity=0;k.raf=0;k.el.querySelector('.play').innerHTML=PLAY;return;}
+  k.raf=requestAnimationFrame(fr);}
+ k.raf=requestAnimationFrame(fr);}
+document.getElementById('spd').onclick=function(){spi=(spi+1)%3;labels();};
+document.getElementById('lang').onclick=function(){ta=!ta;labels();};
+[].forEach.call(document.querySelectorAll('.bgb'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('.bgb'),function(x){x.classList.toggle('on',x===b);});DATA.kolams.forEach(function(k){k.el.querySelector('.fl').className='fl '+b.dataset.b;});};});
+labels();
+</script></body></html>
