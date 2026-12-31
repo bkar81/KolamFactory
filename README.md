@@ -6,8 +6,8 @@ Open it at **https://bkar81.github.io/KolamFactory/** and use "Add to Home scree
 
 ## What is inside
 
-- **4,103 kolams**: 4,025 pulli sikku kolams, 3 classic kolams and 75 festival / free-hand kolams (pongal pot, sun, lamps, lotus, flowers, rangoli rings, izhai vines, stars).
-- **Dot layouts**: straight dots (3×3, 5×5, 4×3, 1-3-5-3-1, 2-4-2, 1 to 15 to 1, corner-cut squares …) and triangle / hexagon dots. Kambi kolams and in-between (idukku) dots are not in 1.1.0.
+- **3,930 kolams**: 3,852 pulli sikku kolams, 3 classic kolams and 75 festival / free-hand kolams (pongal pot, sun, lamps, lotus, flowers, rangoli rings, izhai vines, stars).
+- **Dot layouts**: straight dots (3×3, 5×5, 4×3, 1-3-5-3-1, 2-4-2, 1 to 15 to 1, corner-cut squares …). Kambi kolams, in-between (idukku) dots and triangle / hexagon dots are not in 1.0.1.
 - **Quick search** by dot pattern with a dropdown, plus filters: kind, level (Easy / Medium / Complex, worked out from dots and lines), Done / Yet to try / Tried / Favourites, tags, collections and sort order.
 - **Flip book**: swipe pages, pinch or double-tap to zoom, arrow keys on a PC, full screen.
 - **Slow drawing animation** with speed control, and a **step by step** mode with next / back.

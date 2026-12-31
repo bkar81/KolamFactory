@@ -283,7 +283,7 @@ for (let i = 0; i < 3; i++) {
   add('New Year ' + yr + (i === 1 ? ' (plain)' : ''), 'புத்தாண்டு ' + yr, ['New Year'].concat(colour ? ['Colour'] : []), 1, s);
 }
 
-// 1.1.0: keep only the designs that read as real kolams; cartoon-style ones are left out
+// 1.0.1: keep only the designs that read as real kolams; cartoon-style ones are left out
 const DROP = /^(Sugarcane|Maadu|Sangu|Twin fish|Butterfly|New Year|Peacock)/;
 const keep = out.filter(k => !DROP.test(k.en) && !(/^Pongal pot/.test(k.en) && [1, 2, 5, 6].indexOf(+k.en.split(' ').pop()) >= 0));
 out.length = 0; keep.forEach(k => out.push(k));

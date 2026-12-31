@@ -31,13 +31,6 @@
    "v": 2
   },
   {
-   "id": "pulli-triangle",
-   "file": "packs/pulli-triangle.json",
-   "name": "Triangle dots",
-   "count": 173,
-   "v": 2
-  },
-  {
    "id": "classic",
    "file": "packs/classic.json",
    "name": "Classic kolams",
@@ -52,5 +45,5 @@
    "v": 2
   }
  ],
- "total": 4103
+ "total": 3930
 }

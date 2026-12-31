@@ -529,7 +529,7 @@ if (typeof module !== 'undefined') module.exports = KE;
 /* ===== Kolam Factory app ===== BYK · All Rights Reserved */
 (function () {
 'use strict';
-var VERSION = '1.1.0';
+var VERSION = '1.0.1';
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function el(tag, attrs, kids) {
@@ -1510,7 +1510,7 @@ function flood(cx, n, x0, y0, hex) {
 }
 /* ---------- make your own ---------- */
 var MK = null;
-var MK_LAYOUTS = ['3x3', '4x4', '5x5', '6x6', '7x7', '8x8', '2-4-4-2', '3-5-5-5-3', '2-4-6-6-4-2', '1-3-5-3-1', '1-3-5-7-5-3-1', '2-4-2', '2-4-6-4-2', '3-5-7-5-3', '1-3-5-7-9-7-5-3-1', 'H2', 'H3', 'H4', 'T4', 'T5'];
+var MK_LAYOUTS = ['3x3', '4x4', '5x5', '6x6', '7x7', '8x8', '2-4-4-2', '3-5-5-5-3', '2-4-6-6-4-2', '1-3-5-3-1', '1-3-5-7-5-3-1', '2-4-2', '2-4-6-4-2', '3-5-7-5-3', '1-3-5-7-9-7-5-3-1'];
 // draw a kolam's lines one after another, like a hand drawing it
 function animateLines(svg, speedUnit, onEnd) {
   var paths = $$('path.ks', svg); if (!paths.length) return null;
@@ -1834,7 +1834,7 @@ function settingsSheet() {
   });
 }
 var WHATSNEW = [
-  ['1.1.0', 'Every kolam redrawn by hand-drawing rules: one smooth line weaving round each dot with round loops, crossings only in the gaps. About 4,000 pulli kolams studied from real kolam books, no look-alikes. Festival kolams restyled. New default look: thin chalk-white line on a wooden floor. New red floor, rice flour and glow line looks. Slow drawing puts the dots down first, row by row, and the screen stays on while you draw or follow the steps. Make your own: eye button to preview the clean kolam, zoom, slow drawing and share. The search and filters now stay at the top while you scroll.'],
+  ['1.0.1', 'Every kolam redrawn by hand-drawing rules: one smooth line weaving round each dot with round loops, crossings only in the gaps. About 3,850 pulli kolams on straight and diamond dots, studied from real kolam books, no look-alikes. Festival kolams restyled. New default look: thin chalk-white line on a wooden floor. New red floor, rice flour and glow line looks. Slow drawing puts the dots down first, row by row, and the screen stays on while you draw or follow the steps. Make your own: eye button to preview the clean kolam, zoom, slow drawing and share. The search and filters now stay at the top while you scroll.'],
   ['1.0.0', 'First version: 5,000+ pulli kolams (sikku and kambi) on square, in-between and triangle dots, 100 festival kolams, flip book with pinch zoom, slow drawing and step by step, her log with dates, notes and photos, share side by side, tags, collections, practice tracing, colour fill, make your own kolam, dot sheets, Margazhi 30-day challenge, badges, Tamil and English, backup and restore.']
 ];
 function aboutSheet() {

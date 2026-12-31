@@ -1,5 +1,5 @@
 // Kolam Factory service worker. App files: cache first. Kolam data: network first, so new packs show up on the next open.
-var VER = 'kf-1.1.0';
+var VER = 'kf-1.0.1';
 var ROOT = new URL('./', self.registration.scope).pathname;
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
