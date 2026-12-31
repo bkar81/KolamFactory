@@ -1,0 +1,49 @@
+{
+ "app": "Kolam Factory",
+ "updated": "2026-12-31",
+ "packs": [
+  {
+   "id": "pulli-square",
+   "file": "packs/pulli-square.json",
+   "name": "Square dots",
+   "count": 1861,
+   "v": 1
+  },
+  {
+   "id": "pulli-rect",
+   "file": "packs/pulli-rect.json",
+   "name": "Rectangle dots",
+   "count": 379,
+   "v": 1
+  },
+  {
+   "id": "pulli-diamond",
+   "file": "packs/pulli-diamond.json",
+   "name": "Diamond rows",
+   "count": 1418,
+   "v": 1
+  },
+  {
+   "id": "pulli-idukku",
+   "file": "packs/pulli-idukku.json",
+   "name": "In-between dots",
+   "count": 869,
+   "v": 1
+  },
+  {
+   "id": "pulli-triangle",
+   "file": "packs/pulli-triangle.json",
+   "name": "Triangle dots",
+   "count": 741,
+   "v": 1
+  },
+  {
+   "id": "free-festival",
+   "file": "packs/free-festival.json",
+   "name": "Festival and free-hand",
+   "count": 100,
+   "v": 1
+  }
+ ],
+ "total": 5368
+}
