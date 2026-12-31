@@ -6,8 +6,8 @@ Open it at **https://bkar81.github.io/KolamFactory/** and use "Add to Home scree
 
 ## What is inside
 
-- **5,368 kolams**: 5,268 pulli kolams (sikku and kambi) and 100 festival / free-hand kolams (pongal pot, sugarcane, maadu, lamps, lotus, flowers, rangoli rings, izhai vines, stars, peacock feather, butterfly, fish, conch, New Year).
-- **Three dot layouts**: straight dots (3×3, 5×5, 1-3-5-3-1, 2-4-2, 1 to 9 to 1 …), in-between / idukku dots (1-2-3-2-1, 5-4-5-4-5, 1 to 9 to 1 in-between …) and triangle dots (hexagon 3-4-5-4-3, triangle 1 to 6 …).
+- **4,103 kolams**: 4,025 pulli sikku kolams, 3 classic kolams and 75 festival / free-hand kolams (pongal pot, sun, lamps, lotus, flowers, rangoli rings, izhai vines, stars).
+- **Dot layouts**: straight dots (3×3, 5×5, 4×3, 1-3-5-3-1, 2-4-2, 1 to 15 to 1, corner-cut squares …) and triangle / hexagon dots. Kambi kolams and in-between (idukku) dots are not in 1.1.0.
 - **Quick search** by dot pattern with a dropdown, plus filters: kind, level (Easy / Medium / Complex, worked out from dots and lines), Done / Yet to try / Tried / Favourites, tags, collections and sort order.
 - **Flip book**: swipe pages, pinch or double-tap to zoom, arrow keys on a PC, full screen.
 - **Slow drawing animation** with speed control, and a **step by step** mode with next / back.
@@ -19,7 +19,7 @@ Open it at **https://bkar81.github.io/KolamFactory/** and use "Add to Home scree
 - **Make your own**: tap the gap between two dots to change how the line goes, mirror taps, surprise designs, save.
 - **Add kolam from photo**, **dot sheets** to print, **print a kolam**.
 - **Margazhi 30-day challenge** with a calendar, and **badges**.
-- **Backgrounds**: clear, navy, black, maroon, green, wood floor, stone floor, paper. Line and dot colours, line thickness.
+- **Backgrounds**: clear, navy, black, maroon, green, wood floor, red floor, stone floor, paper. Line styles smooth, rice flour and glow; line and dot colours, line thickness.
 - **Tamil and English** labels, dark and light themes.
 - **Backup and restore**: one `.json` file with her log, tags, collections, her kolams and photos, and the original kolam pictures. Import merges it on another phone or PC.
 
@@ -45,7 +45,7 @@ The kolams are data, not part of the app. The app reads `data/index.json` every 
 
 That's all. Phones pick the new pack up the next time the app opens and show "new kolams added".
 
-To make more pulli kolams with the generator, edit the layout list in `tools/generate.js` and run `node tools/generate.js` (and `node tools/free.js` for the festival set). Ids come from the design itself, so running it again keeps every existing id.
+To make more pulli kolams with the generator, edit the layout list in `tools/generate.js` and run `node tools/classic.js`, `node tools/free.js` and then `node tools/generate.js` (classic and festival packs are listed in the index by the generator). Ids come from the design itself, so running it again keeps every existing id.
 
 Layout codes: `5x5`, `6x4` (rectangles), `1-3-5-3-1` (straight rows, steps of 2), `1-2-3-2-1` (in-between rows, steps of 1), `H4` (hexagon of side 4), `T5` (triangle of side 5), `t:3-4-5-4-3` (triangle-dot rows).
 

@@ -283,7 +283,14 @@ for (let i = 0; i < 3; i++) {
   add('New Year ' + yr + (i === 1 ? ' (plain)' : ''), 'புத்தாண்டு ' + yr, ['New Year'].concat(colour ? ['Colour'] : []), 1, s);
 }
 
+// 1.1.0: keep only the designs that read as real kolams; cartoon-style ones are left out
+const DROP = /^(Sugarcane|Maadu|Sangu|Twin fish|Butterfly|New Year|Peacock)/;
+const keep = out.filter(k => !DROP.test(k.en) && !(/^Pongal pot/.test(k.en) && [1, 2, 5, 6].indexOf(+k.en.split(' ').pop()) >= 0));
+out.length = 0; keep.forEach(k => out.push(k));
 fs.mkdirSync(path.join(root, 'data/packs'), { recursive: true });
 fs.writeFileSync(path.join(root, 'data/packs/free-festival.json'), JSON.stringify({ pack: 'free-festival', name: 'Festival and free-hand', kolams: out }));
-fs.writeFileSync(path.join(root, 'data/extra-packs.json'), JSON.stringify([{ id: 'free-festival', file: 'packs/free-festival.json', name: 'Festival and free-hand', count: out.length, v: 1 }], null, 1));
+const extra = [{ id: 'free-festival', file: 'packs/free-festival.json', name: 'Festival and free-hand', count: out.length, v: 2 }];
+const cl = path.join(root, 'data/packs/classic.json');
+if (fs.existsSync(cl)) extra.unshift({ id: 'classic', file: 'packs/classic.json', name: 'Classic kolams', count: JSON.parse(fs.readFileSync(cl, 'utf8')).kolams.length, v: 1 });
+fs.writeFileSync(path.join(root, 'data/extra-packs.json'), JSON.stringify(extra, null, 1));
 console.log('free kolams', out.length);

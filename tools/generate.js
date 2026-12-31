@@ -18,9 +18,9 @@ function hash(str) {
 
 function randomSym(G, orbSets, r) {
   const orb = orbSets[Math.floor(r() * orbSets.length)];
-  const pM = 0.15 + r() * 0.45, pP = r() < 0.5 ? r() * 0.2 : 0;
+  const pM = 0.06 + r() * 0.3;
   const st = new Array(G.n).fill(0);
-  orb.forEach(o => { const x = r(); const v = x < pP ? 2 : x < pP + pM ? 1 : 0; o.forEach(i => st[i] = v); });
+  orb.forEach(o => { const v = r() < pM ? 1 : 0; o.forEach(i => st[i] = v); });
   return st;
 }
 function joinLines(code, G, st, orb, s, r) {
@@ -77,7 +77,6 @@ function structured(G, r) {
     let v = 0;
     for (const f of walls) {
       if (sg(f(A.x - cx, A.y - cy)) !== sg(f(B.x - cx, B.y - cy))) { v = 1; break; }
-      if (sg(f(ca[0] - cx, ca[1] - cy)) !== sg(f(cb[0] - cx, cb[1] - cy))) v = 2;
     }
     st[e.i] = v;
   });
@@ -85,15 +84,33 @@ function structured(G, r) {
   return st;
 }
 
+function rowsUpDown(a, b, step) { const r = []; for (let v = a; v <= b; v += step) r.push(v); for (let v = b - step; v >= a; v -= step) r.push(v); return r.join('-'); }
 const FAMILIES = {
-  square: [['2x2', 12], ['3x3', 130], ['4x4', 210], ['5x5', 290], ['6x6', 250], ['7x7', 260], ['8x8', 190], ['9x9', 180], ['10x10', 110], ['11x11', 90], ['12x12', 60], ['13x13', 50], ['15x15', 30]],
-  rect: [['3x2', 12], ['4x2', 12], ['4x3', 35], ['5x3', 45], ['5x4', 40], ['6x3', 30], ['6x4', 40], ['7x3', 30], ['7x5', 45], ['8x5', 30], ['9x5', 30], ['9x7', 30]],
-  diamond: [['1-3-1', 8], ['1-3-3-1', 10], ['3-5-3', 30], ['2-4-2', 25], ['2-4-4-2', 30], ['1-3-5-3-1', 170], ['3-5-5-3', 30], ['2-4-6-4-2', 100], ['1-3-5-7-5-3-1', 200], ['3-5-7-5-3', 120], ['3-5-7-7-5-3', 50], ['4-6-8-6-4', 60], ['2-4-6-8-6-4-2', 80], ['1-3-5-7-9-7-5-3-1', 180], ['5-7-9-7-5', 80], ['1-3-5-7-9-11-9-7-5-3-1', 120], ['1-3-5-7-9-11-13-11-9-7-5-3-1', 80], ['1-3-5-7-9-11-13-15-13-11-9-7-5-3-1', 45]],
-  idukku: [['1-2-1', 4], ['3-4-3', 15], ['1-2-3-2-1', 35], ['4-3-4-3-4', 30], ['3-4-5-4-3', 70], ['5-4-5-4-5', 40], ['1-2-3-4-3-2-1', 90], ['4-5-6-5-4', 50], ['1-2-3-4-5-4-3-2-1', 130], ['5-6-7-6-5', 50], ['1-2-3-4-5-6-5-4-3-2-1', 100], ['7-6-7-6-7-6-7', 30], ['1-2-3-4-5-6-7-6-5-4-3-2-1', 100], ['1-2-3-4-5-6-7-8-9-8-7-6-5-4-3-2-1', 80], ['1-2-3-4-5-6-7-8-9-10-11-10-9-8-7-6-5-4-3-2-1', 45]],
-  triangle: [['t:2-3-2', 8], ['t:3-4-3', 15], ['H2', 8], ['T3', 15], ['T4', 40], ['T5', 60], ['T6', 60], ['T7', 45], ['H3', 90], ['t:4-5-6-5-4', 60], ['H4', 130], ['t:5-6-7-8-7-6-5', 50], ['H5', 100], ['H6', 60]]
+  square: [['2x2', 6], ['3x3', 60], ['4x4', 140], ['5x5', 220], ['6x6', 220], ['7x7', 240], ['8x8', 200], ['9x9', 200], ['10x10', 130], ['11x11', 110], ['12x12', 80], ['13x13', 60], ['15x15', 40]],
+  rect: [['3x2', 6], ['4x2', 8], ['4x3', 25], ['5x3', 35], ['5x4', 40], ['6x4', 40], ['7x3', 25], ['7x5', 45], ['8x6', 40], ['9x5', 35], ['9x7', 35]],
+  cut: [['2-4-4-2', 60], ['2-4-4-4-2', 60], ['3-5-5-5-3', 120], ['2-4-6-6-4-2', 120], ['4-6-6-6-6-4', 100], ['3-5-7-7-7-5-3', 110], ['4-6-8-8-8-8-6-4', 70], ['5-7-9-9-9-9-9-7-5', 50]],
+  diamond: [['1-3-1', 3], ['3-5-3', 20], ['2-4-2', 10], ['1-3-5-3-1', 90], ['2-4-6-4-2', 80], ['3-5-7-5-3', 110], ['1-3-5-7-5-3-1', 150], ['4-6-8-6-4', 70], ['2-4-6-8-6-4-2', 90], ['5-7-9-7-5', 80], ['1-3-5-7-9-7-5-3-1', 160], ['3-5-7-9-7-5-3', 100], ['1-3-5-7-9-11-9-7-5-3-1', 120], ['1-3-5-7-9-11-13-11-9-7-5-3-1', 80], ['1-3-5-7-9-11-13-15-13-11-9-7-5-3-1', 50]],
+  triangle: [['H2', 3], ['T4', 10], ['T5', 15], ['T6', 20], ['H3', 30], ['t:4-5-6-5-4', 25], ['H4', 40], ['H5', 30]]
 };
 
+// Quality check: what a real sikku kolam needs (every dot ringed by the line, crossings only in the
+// gaps between dots, no loose ends) is built into the method. On top of that we drop designs with
+// too many separate lines, too many plain circles, or too few turns to look designed.
+function quality(G, st, s) {
+  const nM = st.reduce((a, v) => a + (v === 1), 0), n = st.length;
+  if (s.lines > (s.dots <= 16 ? 2 : s.dots <= 49 ? 3 : 4)) return false;
+  // dots with every side turned are plain circles; a few are fine (like the woven star), many look empty
+  let circles = 0; const cs = G.cells;
+  cs.forEach((c, ci) => { if (c.e.every(e => e.s.length === 1 || st[e.i] === 1)) circles++; });
+  if (circles > Math.max(1, cs.length * 0.2)) return false;
+  if (n > 4 && nM / n > 0.45) return false;
+  return true;
+}
+
 const seen = new Set(), packs = {};
+// the classic pack's designs are not made again here
+const classicFile = path.join(root, 'data/packs/classic.json');
+if (fs.existsSync(classicFile)) JSON.parse(fs.readFileSync(classicFile, 'utf8')).kolams.filter(k => k.s).forEach(k => { const G = KE.grid(k.L); seen.add(k.L + '|' + KE.canon(G, KE.decode(k.s, G.n))); });
 let total = 0;
 for (const [fam, list] of Object.entries(FAMILIES)) {
   const out = [];
@@ -103,45 +120,40 @@ for (const [fam, list] of Object.entries(FAMILIES)) {
     const r = rng(0x5eed ^ parseInt(hash(code).slice(0, 6), 36));
     let made = 0, tries = 0;
     const kept = [];
-    const minDist = Math.max(2, Math.round(G.n * 0.07));
-    while (made < target && tries < target * 80) {
+    const minDist = Math.max(2, Math.round(G.n * (G.L.g === 'tri' ? 0.14 : 0.08)));
+    while (made < target && tries < target * 120) {
       tries++;
-      const st = r() < 0.62 ? structured(G, r) : randomSym(G, orbSets, r);
+      const st = r() < 0.55 ? structured(G, r) : randomSym(G, orbSets, r);
       let s = KE.stats(code, st);
-      if (r() < 0.35 && s.lines > 1) s = joinLines(code, G, st, orbSets[0], s, r);
-      if (s.lines > Math.max(3, Math.ceil(s.dots / 2.5))) continue;
-      if (st.every(v => v === 0) && made > 0) continue;
-      // keep designs visibly different from the ones already kept for this layout
-      if (tries < target * 40 && kept.some(o => nearDup(G, o, st, minDist))) continue;
+      if (s.lines > 1 && r() < 0.8) s = joinLines(code, G, st, orbSets[Math.floor(r() * orbSets.length)], s, r);
+      if (!quality(G, st, s)) continue;
+      if (kept.some(o => nearDup(G, o, st, minDist))) continue;
       const cn = code + '|' + KE.canon(G, st);
       if (seen.has(cn)) continue;
       seen.add(cn); kept.push(st.slice());
-      const style = r() < 0.24 ? 'b' : 's';
       const v = KE.level(s.dots, s.lines);
       const tags = [];
       if (v === 1) tags.push('Beginner');
       if (s.dots >= 100 || (s.lines === 1 && s.dots >= 64)) tags.push('Competition');
       const hsh = parseInt(hash(cn).slice(0, 4), 36);
       if (v === 2 && hsh % 4 === 0) tags.push('Margazhi');
-      if (hsh % 23 === 0) tags.push('New Year');
-      if (hsh % 29 === 0) tags.push('Pongal');
-      if (hsh % 31 === 0) tags.push('Diwali');
-      out.push({ i: 'k' + hash(cn), L: code, s: KE.encode(st), k: style, d: s.dots, n: s.lines, x: s.cross, v: v, t: tags });
+      out.push({ i: 'k' + hash(cn), L: code, s: KE.encode(st), k: 's', d: s.dots, n: s.lines, x: s.cross, v: v, t: tags });
       made++;
     }
-    console.log(fam.padEnd(9), code.padEnd(42), made + '/' + target, 'tries', tries);
+    console.log(fam.padEnd(9), code.padEnd(44), made + '/' + target, 'tries', tries);
   }
   packs[fam] = out; total += out.length;
 }
-fs.mkdirSync(path.join(root, 'data/packs'), { recursive: true });
+const dir = path.join(root, 'data/packs');
+fs.mkdirSync(dir, { recursive: true });
+fs.readdirSync(dir).filter(f => /^pulli-/.test(f)).forEach(f => fs.unlinkSync(path.join(dir, f)));
 const index = { app: 'Kolam Factory', updated: new Date().toISOString().slice(0, 10), packs: [] };
-const names = { square: 'Square dots', rect: 'Rectangle dots', diamond: 'Diamond rows', idukku: 'In-between dots', triangle: 'Triangle dots' };
+const names = { square: 'Square dots', rect: 'Rectangle dots', cut: 'Square dots, corners cut', diamond: 'Diamond rows (straight)', triangle: 'Triangle dots' };
 for (const [fam, list] of Object.entries(packs)) {
   const file = 'packs/pulli-' + fam + '.json';
   fs.writeFileSync(path.join(root, 'data', file), JSON.stringify({ pack: 'pulli-' + fam, name: names[fam], kolams: list }));
-  index.packs.push({ id: 'pulli-' + fam, file: file, name: names[fam], count: list.length, v: 1 });
+  index.packs.push({ id: 'pulli-' + fam, file: file, name: names[fam], count: list.length, v: 2 });
 }
-// keep other packs (hand drawn etc.) listed in data/extra-packs.json
 const extraFile = path.join(root, 'data', 'extra-packs.json');
 if (fs.existsSync(extraFile)) JSON.parse(fs.readFileSync(extraFile, 'utf8')).forEach(p => { index.packs.push(p); total += p.count; });
 index.total = total;

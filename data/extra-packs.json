@@ -1,9 +1,16 @@
 [
  {
+  "id": "classic",
+  "file": "packs/classic.json",
+  "name": "Classic kolams",
+  "count": 3,
+  "v": 1
+ },
+ {
   "id": "free-festival",
   "file": "packs/free-festival.json",
   "name": "Festival and free-hand",
-  "count": 100,
-  "v": 1
+  "count": 75,
+  "v": 2
  }
 ]
