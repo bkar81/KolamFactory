@@ -34,7 +34,10 @@ nav.tabs{display:flex;background:var(--sf);border-top:1px solid var(--bd);paddin
 nav.tabs button{flex:1;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mu);font-size:11.5px}
 nav.tabs button.on{color:var(--ac)}
 nav.tabs button.on svg{transform:translateY(-1px)}
-.searchbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 12px 8px}
+.searchbar{position:relative;z-index:5;background:var(--bg);padding:6px 12px 8px}
+#lib{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#lib>.searchbar,#lib>.chips,#lib>.count{flex:none}
+#libScroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 0 20px;overscroll-behavior:contain}
 .sbox{display:flex;align-items:center;gap:8px;background:var(--sf);border-radius:14px;padding:0 6px 0 12px;height:48px;border:1px solid var(--bd)}
 .sbox input{flex:1;min-width:0;background:none;border:0;outline:0;height:100%;font-size:16px}
 .sbox .ibtn{width:38px;height:38px;background:var(--sf2)}
@@ -71,8 +74,9 @@ nav.tabs button.on svg{transform:translateY(-1px)}
 /* backgrounds */
 .bg-transparent{background:repeating-conic-gradient(#8881 0 25%,#8883 0 50%) 0 0/18px 18px}
 .bg-navy{background:#0f1d42}.bg-black{background:#050505}.bg-maroon{background:#5c1020}.bg-green{background:#123d2a}
+.bg-oxide{background:radial-gradient(circle at 30% 40%,#a2482c 0 2px,transparent 3px) 0 0/13px 13px,radial-gradient(circle at 70% 70%,#6e2c18 0 1.5px,transparent 2.5px) 0 0/10px 10px,#8b3a22}
 .bg-paper{background:#fdf9f1}
-.bg-wood{background:linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px) 0 0/34% 100%,repeating-linear-gradient(90deg,#5a3418 0,#6b3f1f 7px,#5e3619 13px,#714424 22px,#5a3418 30px),#5a3418}
+.bg-wood{background:linear-gradient(180deg,rgba(0,0,0,.22),transparent 10%,transparent 90%,rgba(0,0,0,.22)),repeating-linear-gradient(0deg,#4e2d16 0,#5a3519 9px,#4a2a14 15px,#603a1c 24px,#4e2d16 33px),#4e2d16}
 .bg-stone{background:radial-gradient(circle at 20% 30%,#5b4a3f 0 2px,transparent 3px) 0 0/14px 14px,radial-gradient(circle at 70% 60%,#2b211b 0 1.5px,transparent 2.5px) 0 0/11px 11px,radial-gradient(circle at 40% 80%,#7a6252 0 1px,transparent 2px) 0 0/9px 9px,#3e322a}
 /* book */
 #book{display:flex;flex-direction:column;overflow:hidden;padding:0}
@@ -199,8 +203,7 @@ kbd{background:var(--sf2);padding:1px 6px;border-radius:5px}
     </div>
     <div class="chips" id="chips"></div>
     <div class="count" id="count"></div>
-    <div class="grid" id="grid"></div>
-    <div id="loading" class="empty">Loading kolams…</div>
+    <div id="libScroll"><div class="grid" id="grid"></div><div id="loading" class="empty">Loading kolams…</div></div>
   </section>
   <section class="view hide" id="book">
     <div class="bk-head"><button class="ibtn" id="bkBack" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><div class="bk-title" id="bkTitle"></div></div>
@@ -434,12 +437,17 @@ var KE = (function () {
       for (var k = 0; k < n; k++) { var q = V[k]; out.push({ a: V[(k - 1 + n) % n], d: 'L' + f2(q[0]) + ' ' + f2(q[1]) }); }
       return out;
     }
-    var Q = loop.q || P;
+    // sikku: straight line through a crossing, circular arc round the dot for a turn (M / edge),
+    // circular arc round the corner between dots for a pass (P)
     for (var i2 = 0; i2 < n; i2++) {
-      var A = P[i2], B = P[(i2 + 1) % n], jj = J[i2], A2 = Q[i2], B2 = Q[(i2 + 1) % n];
-      var f = jj.t === 'X' ? FX : F[jj.t], ex = jj.e.x, ey = jj.e.y;
-      var c1 = [A2[0] + (ex - A[0]) * f, A2[1] + (ey - A[1]) * f], c2 = [B2[0] + (ex - B[0]) * f, B2[1] + (ey - B[1]) * f];
-      out.push({ a: A2, d: 'C' + f2(c1[0]) + ' ' + f2(c1[1]) + ' ' + f2(c2[0]) + ' ' + f2(c2[1]) + ' ' + f2(B2[0]) + ' ' + f2(B2[1]) });
+      var A = P[i2], B = P[(i2 + 1) % n], jj = J[i2], ex = jj.e.x, ey = jj.e.y;
+      if (jj.t === 'X') { out.push({ a: A, d: 'L' + f2(B[0]) + ' ' + f2(B[1]) }); continue; }
+      var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, cx, cy;
+      if (jj.t === 'P') { cx = ex + (mx - ex) * 2; cy = ey + (my - ey) * 2; }
+      else { cx = ex - (ex - mx) * 2; cy = ey - (ey - my) * 2; }
+      var r = Math.sqrt((A[0] - cx) * (A[0] - cx) + (A[1] - cy) * (A[1] - cy));
+      var cr = (A[0] - cx) * (B[1] - cy) - (A[1] - cy) * (B[0] - cx);
+      out.push({ a: A, d: 'A' + f2(r) + ' ' + f2(r) + ' 0 0 ' + (cr > 0 ? 1 : 0) + ' ' + f2(B[0]) + ' ' + f2(B[1]) });
     }
     return out;
   }
@@ -479,6 +487,16 @@ var KE = (function () {
     if (pal && n % 2 === 1 && stepUp && r[0] === 1 && n > 3) return (ta ? '1 முதல் ' + mx + ' வரை 1' : '1 to ' + mx + ' to 1') + (L.g === 'st' ? (ta ? ' (இடுக்கு)' : ' (in-between)') : L.g === 'tri' ? ' △' : '');
     return (L.g === 'tri' ? '△ ' : '') + s;
   }
+  // the way kolam books name diamond rows: middle row - end row, e.g. 1-3-5-7-9-7-5-3-1 is "9-1"
+  function alias(code) {
+    var L = parse(code); if (!L || L.g === 'tri' || /x/.test(L.code)) return '';
+    var r = L.rows, n = r.length, mx = Math.max.apply(null, r);
+    if (n < 3 || n % 2 === 0 || r[(n - 1) / 2] !== mx) return '';
+    for (var i = 0; i < n; i++) if (r[i] !== r[n - 1 - i]) return '';
+    var st = L.g === 'sq' ? 2 : 1;
+    for (var j = 1; j <= (n - 1) / 2; j++) if (r[j] - r[j - 1] !== st) return '';
+    return L.g === 'sq' ? mx + '-' + r[0] + ' straight dots · ' + mx + '-' + r[0] + ' நேர் புள்ளி' : mx + '-' + r[0] + ' interlaced · ' + mx + '-' + r[0] + ' இடுக்குப் புள்ளி';
+  }
   function kindOfDots(code) { var L = parse(code); return L ? L.g : null; }
 
   // ---- random symmetric generation ----
@@ -501,7 +519,7 @@ var KE = (function () {
     return list;
   }
 
-  return { parse: parse, grid: grid, encode: encode, decode: decode, canon: canon, trace: trace, build: build, stats: stats, level: level, name: name, kindOfDots: kindOfDots, orbits: orbits, subgroups: subgroups, pieces: pieces, loopPath: loopPath };
+  return { parse: parse, grid: grid, encode: encode, decode: decode, canon: canon, trace: trace, build: build, stats: stats, level: level, name: name, alias: alias, kindOfDots: kindOfDots, orbits: orbits, subgroups: subgroups, pieces: pieces, loopPath: loopPath };
 })();
 if (typeof module !== 'undefined') module.exports = KE;
 /*ENGINE-END*/
@@ -511,7 +529,7 @@ if (typeof module !== 'undefined') module.exports = KE;
 /* ===== Kolam Factory app ===== BYK · All Rights Reserved */
 (function () {
 'use strict';
-var VERSION = '1.0.0';
+var VERSION = '1.0.1';
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function el(tag, attrs, kids) {
@@ -569,6 +587,7 @@ var IC = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   shuffle: '<path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.6 0 2.8-1.6 3.9-3.6M13.6 9.6C14.7 8 15.8 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/>'
 };
 function ic(n, extra) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"' + (extra || '') + '>' + (IC[n] || '') + '</svg>'; }
@@ -595,7 +614,7 @@ var W = {
     same: 'Same', hidden: 'Hide',
     mz_title: 'Margazhi 30-day challenge', mz_sub: 'One kolam a day, from easy to complex.', mz_done: 'days done', mz_start: 'Start date', mz_change: 'Pick another kolam for this day', mz_day: 'Day',
     badges: 'Badges', b_first: 'First kolam', b_10: '10 kolams', b_50: '50 kolams', b_one: 'One-line master', b_mz7: '7 Margazhi days', b_mz30: 'All 30 days', b_big: 'Big kolam (100+ dots)',
-    mk_title: 'Make my own kolam', mk_help: 'Tap the gap between two dots to change how the line goes: cross, turn back, or run along.', mk_layout: 'Dot pattern', mk_custom: 'Or type rows, like 2-4-6-4-2',
+    mk_title: 'Make my own kolam', mk_help: 'Tap the gap between two dots: the line either crosses there or turns back round the dot. Tap the eye to see it clean.', mk_layout: 'Dot pattern', mk_custom: 'Or type rows, like 2-4-6-4-2',
     mk_sym: 'Mirror my taps', mk_random: 'Surprise', mk_reset: 'Reset', mk_style: 'Style', mk_name: 'Name', mk_saved: 'Saved to My kolams',
     m_mine: 'My kolams', m_mine_s: 'Ones you made or added from photos', m_cols: 'Collections', m_cols_s: 'Your own lists', m_photo: 'Add kolam from photo', m_photo_s: 'Keep any kolam picture with tags',
     m_sheet: 'Dot sheet', m_sheet_s: 'Print dots to practise on paper', m_backup: 'Backup and restore', m_backup_s: 'Move your log and photos to another phone or PC',
@@ -609,7 +628,7 @@ var W = {
     c_help: 'Tap a space to fill it with colour', c_save: 'Save as my version', undo: 'Undo',
     saved: 'Saved', shared: 'Shared', copied: 'Image saved', newk: 'new kolams added',
     about: 'Kolam Factory is a flip book of pulli kolams, sikku and kambi, from small 3x3 to big 1 to 15 to 1, plus festival kolams. Every kolam is drawn by the app itself, line by line.',
-    whatsnew: 'What is new', offline: 'Works offline after the first open.',
+    whatsnew: 'What is new', preview: 'Preview', editb: 'Edit', drawk: 'Draw', offline: 'Works offline after the first open.',
     fullscreen: 'Full screen', zoomhint: 'Pinch to zoom, swipe to turn the page',
     photo_of: 'Photo', kolamof: 'kolam', removephoto: 'Remove', confirmdel: 'Delete this?',
     open: 'Open', addto: 'Add to collection', empty_col: 'No kolams in this collection yet.', your: 'Yours',
@@ -635,7 +654,7 @@ var W = {
     same: 'அதே', hidden: 'மறை',
     mz_title: 'மார்கழி 30 நாள் சவால்', mz_sub: 'தினமும் ஒரு கோலம், எளிதிலிருந்து கடினம் வரை.', mz_done: 'நாட்கள் முடிந்தன', mz_start: 'தொடங்கும் தேதி', mz_change: 'இந்த நாளுக்கு வேறு கோலம்', mz_day: 'நாள்',
     badges: 'பதக்கங்கள்', b_first: 'முதல் கோலம்', b_10: '10 கோலங்கள்', b_50: '50 கோலங்கள்', b_one: 'ஒற்றைக் கோடு வல்லுநர்', b_mz7: '7 மார்கழி நாட்கள்', b_mz30: '30 நாட்களும்', b_big: 'பெரிய கோலம் (100+ புள்ளி)',
-    mk_title: 'என் சொந்தக் கோலம்', mk_help: 'இரண்டு புள்ளிகளுக்கு இடையில் தொட்டால் கோடு மாறும்: குறுக்கே, திரும்பி, அல்லது ஓரமாக.', mk_layout: 'புள்ளி அமைப்பு', mk_custom: 'அல்லது வரிசைகளை எழுதவும், உதா. 2-4-6-4-2',
+    mk_title: 'என் சொந்தக் கோலம்', mk_help: 'இரண்டு புள்ளிகளுக்கு இடையில் தொடுங்கள்: கோடு அங்கே குறுக்கே போகும் அல்லது புள்ளியைச் சுற்றித் திரும்பும். சுத்தமாகப் பார்க்க கண் பொத்தானைத் தொடுங்கள்.', mk_layout: 'புள்ளி அமைப்பு', mk_custom: 'அல்லது வரிசைகளை எழுதவும், உதா. 2-4-6-4-2',
     mk_sym: 'எல்லாப் பக்கமும் மாற்று', mk_random: 'ஆச்சரியம்', mk_reset: 'மீட்டமை', mk_style: 'பாணி', mk_name: 'பெயர்', mk_saved: 'என் கோலங்களில் சேமிக்கப்பட்டது',
     m_mine: 'என் கோலங்கள்', m_mine_s: 'நீங்கள் உருவாக்கியவை, படத்திலிருந்து சேர்த்தவை', m_cols: 'தொகுப்புகள்', m_cols_s: 'உங்கள் சொந்தப் பட்டியல்கள்', m_photo: 'படத்திலிருந்து கோலம் சேர்', m_photo_s: 'எந்தக் கோலப் படத்தையும் குறிச்சொல்லுடன் வைக்கலாம்',
     m_sheet: 'புள்ளித் தாள்', m_sheet_s: 'காகிதத்தில் பயிற்சிக்கு புள்ளிகளை அச்சிடு', m_backup: 'காப்பு & மீட்பு', m_backup_s: 'பதிவுகள், படங்களை வேறு போன்/கணினிக்கு மாற்ற',
@@ -649,23 +668,30 @@ var W = {
     c_help: 'ஒரு இடத்தைத் தொட்டு வண்ணம் நிரப்புங்கள்', c_save: 'என் பதிப்பாகச் சேமி', undo: 'திரும்ப',
     saved: 'சேமிக்கப்பட்டது', shared: 'பகிரப்பட்டது', copied: 'படம் சேமிக்கப்பட்டது', newk: 'புதிய கோலங்கள் சேர்ந்தன',
     about: 'Kolam Factory என்பது புள்ளிக் கோலங்களின் புத்தகம்: சிக்கு, கம்பி, சிறிய 3x3 முதல் பெரிய 1 முதல் 15 வரை, பண்டிகைக் கோலங்களுடன். ஒவ்வொரு கோலத்தையும் செயலியே கோடு கோடாக வரைகிறது.',
-    whatsnew: 'புதியவை', offline: 'முதல் முறை திறந்த பிறகு இணையம் இல்லாமலும் இயங்கும்.',
+    whatsnew: 'புதியவை', preview: 'முன்னோட்டம்', editb: 'திருத்து', drawk: 'வரை', offline: 'முதல் முறை திறந்த பிறகு இணையம் இல்லாமலும் இயங்கும்.',
     fullscreen: 'முழுத் திரை', zoomhint: 'இரு விரலால் பெரிதாக்கவும், தள்ளி பக்கம் திருப்பவும்',
     photo_of: 'படம்', kolamof: 'கோலம்', removephoto: 'நீக்கு', confirmdel: 'இதை அழிக்கவா?',
     open: 'திற', addto: 'தொகுப்பில் சேர்', empty_col: 'இந்தத் தொகுப்பில் இன்னும் கோலம் இல்லை.', your: 'உங்களுடையது',
     printk: 'இந்தக் கோலத்தை அச்சிடு', layoutn: 'அமைப்பு'
   }
 };
-var TAGTA = { 'Pongal': 'பொங்கல்', 'Margazhi': 'மார்கழி', 'New Year': 'புத்தாண்டு', 'Diwali': 'தீபாவளி', 'Competition': 'போட்டி', 'Beginner': 'தொடக்கம்', 'Flower': 'பூ', 'Lotus': 'தாமரை', 'Rangoli': 'ரங்கோலி', 'Colour': 'வண்ணம்', 'Karthigai': 'கார்த்திகை', 'Lamp': 'விளக்கு', 'Star': 'நட்சத்திரம்', 'Christmas': 'கிறிஸ்துமஸ்', 'Izhai': 'இழை', 'Peacock': 'மயில்', 'Butterfly': 'வண்ணத்துப்பூச்சி', 'Kids': 'குழந்தைகள்', 'Fish': 'மீன்', 'Sangu': 'சங்கு', 'Sun': 'சூரியன்', 'Karumbu': 'கரும்பு', 'Mattu Pongal': 'மாட்டுப் பொங்கல்' };
+var TAGTA = { 'Pongal': 'பொங்கல்', 'Margazhi': 'மார்கழி', 'New Year': 'புத்தாண்டு', 'Diwali': 'தீபாவளி', 'Competition': 'போட்டி', 'Beginner': 'தொடக்கம்', 'Flower': 'பூ', 'Lotus': 'தாமரை', 'Rangoli': 'ரங்கோலி', 'Colour': 'வண்ணம்', 'Karthigai': 'கார்த்திகை', 'Lamp': 'விளக்கு', 'Star': 'நட்சத்திரம்', 'Christmas': 'கிறிஸ்துமஸ்', 'Izhai': 'இழை', 'Peacock': 'மயில்', 'Butterfly': 'வண்ணத்துப்பூச்சி', 'Kids': 'குழந்தைகள்', 'Fish': 'மீன்', 'Sangu': 'சங்கு', 'Sun': 'சூரியன்', 'Karumbu': 'கரும்பு', 'Mattu Pongal': 'மாட்டுப் பொங்கல்', 'Classic': 'பாரம்பரியம்' };
 function t(k) { return (W[S.lang] && W[S.lang][k]) || W.en[k] || k; }
 function tagName(x) { return S.lang === 'ta' && TAGTA[x] ? TAGTA[x] : x; }
 
 /* ---------- settings ---------- */
-var DEF = { lang: 'en', theme: 'dark', bg: 'maroon', line: '#ffffff', dot: 'same', lw: 1, showDots: true, speed: 1, view: 'grid', mzStart: '' };
+var DEF = { lang: 'en', theme: 'dark', bg: 'wood', line: '#f6f1e7', dot: 'same', lw: 1, showDots: true, speed: 1, view: 'grid', mzStart: '', look: 2 };
 var S = (function () { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('kf-settings') || '{}')); } catch (e) { return Object.assign({}, DEF); } })();
+if (S.look !== 2) { S.bg = 'wood'; S.line = '#f6f1e7'; S.lw = 1; S.look = 2; try { localStorage.setItem('kf-settings', JSON.stringify(S)); } catch (e) {} }
 function saveS() { localStorage.setItem('kf-settings', JSON.stringify(S)); }
-var BGS = [['transparent', 'transparent'], ['navy', '#0f1d42'], ['black', '#050505'], ['maroon', '#5c1020'], ['green', '#123d2a'], ['wood', '#5e3619'], ['stone', '#3e322a'], ['paper', '#fdf9f1']];
-var LINES = ['#ffffff', '#fff3c4', '#e53935', '#f4b942', '#fb8c00', '#ec407a', '#43a047', '#29b6f6', '#8e24aa', '#212121'];
+var BGS = [['transparent', 'transparent'], ['navy', '#0f1d42'], ['black', '#050505'], ['maroon', '#5c1020'], ['green', '#123d2a'], ['wood', '#5e3619'], ['oxide', '#8b3a22'], ['stone', '#3e322a'], ['paper', '#fdf9f1']];
+W.en.oxide = 'Red floor'; W.ta.oxide = 'சிவப்புத் தரை';
+W.en.lstyle = 'Line style'; W.ta.lstyle = 'கோடு வகை';
+W.en.st_smooth = 'Smooth'; W.ta.st_smooth = 'மென்மை';
+W.en.st_rice = 'Rice flour'; W.ta.st_rice = 'அரிசி மாவு';
+W.en.st_glow = 'Glow'; W.ta.st_glow = 'ஒளிர்வு';
+if (!S.style) S.style = 'smooth';
+var LINES = ['#f6f1e7', '#ffffff', '#fff3c4', '#e53935', '#f4b942', '#fb8c00', '#ec407a', '#43a047', '#29b6f6', '#8e24aa', '#212121'];
 function bgColor(b) { var f = BGS.filter(function (x) { return x[0] === b; })[0]; return f ? f[1] : '#5c1020'; }
 
 /* ---------- storage (IndexedDB) ---------- */
@@ -709,7 +735,7 @@ function model(k) {
   return m;
 }
 function kName(k) {
-  if (k.k === 'f' || k.k === 'p' || k.o) return (S.lang === 'ta' && k.ta) ? k.ta : (k.en || '');
+  if (k.k === 'f' || k.k === 'p' || k.o || /^c-/.test(k.i)) return (S.lang === 'ta' && k.ta) ? k.ta : (k.en || '');
   return KE.name(k.L, S.lang) + ' · ' + (k.k === 'b' ? t('kambi') : t('sikku')) + ' ' + k.no;
 }
 function allTags(k) { var u = U[k.i]; var a = (k.t || []).slice(); if (u && u.tags) u.tags.forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); return a; }
@@ -745,22 +771,30 @@ function loadData() {
 }
 function addOwn(k) { k.o = 1; if (!BYID[k.i]) { ALL.push(k); BYID[k.i] = k; } else Object.assign(BYID[k.i], k); }
 /* ---------- drawing ---------- */
-function effLine(o) { var l = o.line || S.line, b = o.bg || S.bg; if (b === 'paper' && (l === '#ffffff' || l === '#fff3c4')) return '#c62828'; if ((b === 'transparent') && l === '#ffffff' && document.documentElement.classList.contains('light')) return '#5c1020'; return l; }
+function effLine(o) { var l = o.line || S.line, b = o.bg || S.bg; var wh = l === '#ffffff' || l === '#fff3c4' || l === '#f6f1e7'; if (b === 'paper' && wh) return '#c62828'; if (b === 'transparent' && wh && document.documentElement.classList.contains('light')) return '#5c1020'; return l; }
 function bgDefs(b, vb) {
   var x = vb[0], y = vb[1], w = vb[2], h = vb[3];
   if (b === 'transparent') return '';
-  if (b === 'wood' || b === 'stone') {
+  if (b === 'wood' || b === 'stone' || b === 'oxide') {
     var s = Math.max(w, h);
     var filt = b === 'wood'
       ? '<filter id="kfbg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (0.6 / s * 8).toFixed(3) + ' ' + (6 / s * 8).toFixed(3) + '" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .2  0 0 0 0 .1  0 0 0 -.9 1.1"/></filter>'
+      : b === 'oxide' ? '<filter id="kfbg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (14 / s).toFixed(3) + '" numOctaves="4" seed="21"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .14  0 0 0 0 .07  0 0 0 -1.1 1.05"/></filter>'
       : '<filter id="kfbg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (40 / s).toFixed(3) + '" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .24  0 0 0 0 .2  0 0 0 -1.2 1.2"/></filter>';
     return '<defs>' + filt + '</defs><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + bgColor(b) + '"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" filter="url(#kfbg)" opacity=".85"/>';
   }
   return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + bgColor(b) + '"/>';
 }
 // o: {bg, line, dot, lw, showDots, withBg, noLines, cls, hiddenLines}
+// line looks: rice flour (grainy, slightly uneven edge) and glow; u is the size of one dot gap in the drawing's units
+function styleDefs(st, u, id) {
+  if (st === 'rice') return '<filter id="' + id + '" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="' + (5 / u).toFixed(3) + '" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="' + (0.05 * u).toFixed(3) + '" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="' + (30 / u).toFixed(3) + '" numOctaves="1" seed="8" result="n"/><feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -0.55" result="g"/><feComposite in="d" in2="g" operator="arithmetic" k1="0.75" k2="0.45"/></filter>';
+  if (st === 'glow') return '<filter id="' + id + '" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + (0.09 * u).toFixed(3) + '" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+  return '';
+}
 function kolamSVG(k, o) {
   o = o || {};
+  var lst = o.style || S.style || 'smooth', lwm = lst === 'rice' ? 1.6 : 1;
   var line = effLine(o), lw = o.lw || S.lw, showDots = o.showDots !== undefined ? o.showDots : S.showDots;
   var dotC = (o.dot || S.dot) === 'same' ? line : (o.dot || S.dot);
   var vb, body = '', sq = o.square;
@@ -771,17 +805,18 @@ function kolamSVG(k, o) {
     vb = (k.vb || [0, 0, 100, 100]).slice(); vb = [vb[0] - 3, vb[1] - 3, vb[2] + 6, vb[3] + 6];
     k.p.forEach(function (p, i) {
       var sc = (!p.c || p.c === 'L') ? line : p.c, fc = p.f === 'L' ? line : (p.f || 'none');
-      body += '<path class="ks" data-i="' + i + '" d="' + p.d + '" fill="' + (o.noFill ? 'none' : fc) + '" stroke="' + sc + '" stroke-width="' + (1.5 * lw * (p.w || 1)).toFixed(2) + '"' + (o.hidden ? ' style="opacity:0"' : '') + '/>';
+      body += '<path class="ks" data-i="' + i + '" d="' + p.d + '" fill="' + (o.noFill ? 'none' : fc) + '" stroke="' + sc + '" stroke-width="' + ((k.lw || 1.2) * lw * lwm * (p.w || 1)).toFixed(2) + '"' + (o.hidden ? ' style="opacity:0"' : '') + '/>';
     });
-    if (k.dots) k.dots.forEach(function (d) { body += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="1.2" fill="' + dotC + '"/>'; });
+    if (k.dots && showDots) k.dots.forEach(function (d) { body += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="' + (k.dr || 1.2) + '" fill="' + (dotC === 'hidden' ? 'none' : dotC) + '"/>'; });
   } else {
     var m = model(k); vb = m.vb.slice();
-    if (!o.noLines) m.strokes.forEach(function (s, i) { body += '<path class="ks" data-i="' + i + '" d="' + s.d + '" fill="none" stroke="' + line + '" stroke-width="' + (0.08 * lw).toFixed(3) + '"' + (o.hidden ? ' style="opacity:0"' : '') + '/>'; });
-    if (showDots || o.noLines) { var dots = ''; m.dots.forEach(function (d) { dots += 'M' + d[0].toFixed(3) + ' ' + d[1].toFixed(3) + 'h0'; }); body += '<path class="kd" d="' + dots + '" stroke="' + (dotC === 'hidden' ? 'none' : dotC) + '" stroke-width="' + (0.15 * Math.max(0.8, lw)).toFixed(3) + '" stroke-linecap="round"/>'; }
+    if (!o.noLines) m.strokes.forEach(function (s, i) { body += '<path class="ks" data-i="' + i + '" d="' + s.d + '" fill="none" stroke="' + line + '" stroke-width="' + (0.085 * lw * lwm).toFixed(3) + '"' + (o.hidden ? ' style="opacity:0"' : '') + '/>'; });
+    if (showDots || o.noLines) { var dots = ''; m.dots.forEach(function (d) { dots += 'M' + d[0].toFixed(3) + ' ' + d[1].toFixed(3) + 'h0'; }); body += '<path class="kd" d="' + dots + '" stroke="' + (dotC === 'hidden' ? 'none' : dotC) + '" stroke-width="' + (0.14 * Math.max(0.8, lw)).toFixed(3) + '" stroke-linecap="round"/>'; }
   }
   if (sq) { var c = Math.max(vb[2], vb[3]); vb = [vb[0] - (c - vb[2]) / 2, vb[1] - (c - vb[3]) / 2, c, c]; }
-  var bg = o.withBg ? bgDefs(o.bg || S.bg, vb) : '';
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.map(function (v) { return +v.toFixed(3); }).join(' ') + '"' + (o.w ? ' width="' + o.w + '" height="' + (o.h || o.w) + '"' : '') + ' preserveAspectRatio="xMidYMid meet" stroke-linecap="round" stroke-linejoin="round"' + (o.cls ? ' class="' + o.cls + '"' : '') + '>' + bg + '<g>' + body + '</g></svg>';
+  var bg = o.withBg ? bgDefs(o.bg || S.bg, vb) : '', gat = '';
+  if (lst !== 'smooth' && k.k !== 'p') { var fid = 'kfl' + lst + (k.k === 'f' ? 'f' : 'p'); bg += '<defs>' + styleDefs(lst, k.k === 'f' ? 14 : 1, fid) + '</defs>'; gat = ' filter="url(#' + fid + ')"'; }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.map(function (v) { return +v.toFixed(3); }).join(' ') + '"' + (o.w ? ' width="' + o.w + '" height="' + (o.h || o.w) + '"' : '') + ' preserveAspectRatio="xMidYMid meet" stroke-linecap="round" stroke-linejoin="round"' + (o.cls ? ' class="' + o.cls + '"' : '') + '>' + bg + '<g' + gat + '>' + body + '</g></svg>';
 }
 function svgToCanvas(svg, size, cb) {
   var img = new Image(), url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -844,7 +879,7 @@ function matchesQ(k, q) {
   if (!q) return true;
   if (/^\d+$/.test(q)) { if (k.d === +q) return true; }
   var m = q.match(/^(\d+) ?(dots?|pulli|புள்ளி)$/); if (m) return k.d === +m[1];
-  var hay = [kName(k), k.L ? KE.name(k.L, 'en') + ' ' + KE.name(k.L, 'ta') + ' ' + k.L : '', k.en || '', k.ta || '', allTags(k).map(function (x) { return x + ' ' + (TAGTA[x] || ''); }).join(' ')].join(' ');
+  var hay = [kName(k), k.L ? KE.name(k.L, 'en') + ' ' + KE.name(k.L, 'ta') + ' ' + KE.alias(k.L) + ' ' + k.L : '', k.en || '', k.ta || '', allTags(k).map(function (x) { return x + ' ' + (TAGTA[x] || ''); }).join(' ')].join(' ');
   return norm(hay).indexOf(q) >= 0;
 }
 function applyFilters() {
@@ -852,7 +887,7 @@ function applyFilters() {
   var colSet = col ? new Set(col.ids) : null;
   LIST = ALL.filter(function (k) {
     if (F.layout && k.L !== F.layout) return false;
-    if (F.kind) { if (F.kind === 'o') { if (!k.o) return false; } else if (k.k !== F.kind) return false; }
+    if (F.kind) { if (F.kind === 'o') { if (!k.o) return false; } else if (F.kind === 's') { if (!(k.k === 's' || k.sk)) return false; } else if (F.kind === 'f') { if (k.k !== 'f' || k.sk) return false; } else if (k.k !== F.kind) return false; }
     if (F.level && k.v !== F.level) return false;
     var u = U[k.i];
     if (F.status === 'done' && !(u && u.done)) return false;
@@ -864,7 +899,9 @@ function applyFilters() {
     return matchesQ(k, q);
   });
   var kr = { s: 0, b: 1, f: 2, p: 3 };
-  if (F.sort === 'simple') LIST.sort(function (a, b) { return (a.v - b.v) || (a.d || 0) - (b.d || 0) || (kr[a.k] - kr[b.k]) || ((a.n || 0) - (b.n || 0)) || (a.L || '').localeCompare(b.L || '') || (a.no || 0) - (b.no || 0); });
+  function cls(k) { return /^c-/.test(k.i) ? 1 : 0; }
+  function fh(k) { return k.k === 'f' && !k.sk ? 1 : 0; }
+  if (F.sort === 'simple') LIST.sort(function (a, b) { return (cls(b) - cls(a)) || (a.v - b.v) || (fh(a) - fh(b)) || (a.d || 0) - (b.d || 0) || (kr[a.k] - kr[b.k]) || ((a.n || 0) - (b.n || 0)) || (a.L || '').localeCompare(b.L || '') || (a.no || 0) - (b.no || 0); });
   else if (F.sort === 'complex') LIST.sort(function (a, b) { return (b.v - a.v) || (b.d || 0) - (a.d || 0) || (a.no || 0) - (b.no || 0); });
   else if (F.sort === 'recent') LIST.sort(function (a, b) { return lastTry(b) - lastTry(a) || (a.d || 0) - (b.d || 0); });
   else if (F.sort === 'random') { var seed = hash32(todayStr()); LIST.sort(function (a, b) { return (hash32(a.i + seed) - hash32(b.i + seed)); }); }
@@ -872,7 +909,7 @@ function applyFilters() {
 function lastTry(k) { var u = U[k.i]; if (!u) return 0; var m = u.last || 0; (u.tries || []).forEach(function (x) { var v = Date.parse(x.date) || 0; if (v > m) m = v; }); return m; }
 function renderLibrary(keepScroll) {
   applyFilters();
-  var v = $('#lib'), grid = $('#grid'), sc = v.scrollTop;
+  var v = $('#libScroll'), grid = $('#grid'), sc = v.scrollTop;
   renderChips();
   $('#count').innerHTML = '<span>' + LIST.length.toLocaleString() + ' ' + t('kolams') + '</span><button class="chip" id="toBook">' + ic('book') + t('book') + '</button>';
   $('#toBook').onclick = function () { openBook(LIST, 0); };
@@ -924,7 +961,7 @@ function renderChips() {
 }
 function chipMenu(which) {
   var opts = [];
-  if (which === 'kind') opts = [['', t('all')], ['s', t('sikku')], ['b', t('kambi')], ['f', t('free')], ['o', t('mine')], ['p', t('photo_of')]];
+  if (which === 'kind') { opts = [['', t('all')], ['s', t('sikku')]]; if (ALL.some(function (k) { return k.k === 'b'; })) opts.push(['b', t('kambi')]); opts.push(['f', t('free')], ['o', t('mine')], ['p', t('photo_of')]); }
   if (which === 'level') opts = [[0, t('all')], [1, t('easy')], [2, t('medium')], [3, t('complex')]];
   if (which === 'status') opts = [['', t('all')], ['done', t('done')], ['yet', t('yet')], ['tried', t('tried')], ['fav', t('fav')]];
   if (which === 'tag') { opts = [['', t('all')]]; Object.keys(TAGS).sort(function (a, b) { return TAGS[b] - TAGS[a]; }).forEach(function (x) { opts.push([x, tagName(x) + '  (' + TAGS[x] + ')']); }); }
@@ -946,7 +983,7 @@ function suggest() {
   var lays = Object.keys(LAYOUTS).map(function (c) { return LAYOUTS[c]; });
   var hits = lays.filter(function (l) {
     if (!q) return true;
-    var s = norm(l.code + ' ' + KE.name(l.code, 'en') + ' ' + KE.name(l.code, 'ta') + ' ' + l.d + ' dots');
+    var s = norm(l.code + ' ' + KE.name(l.code, 'en') + ' ' + KE.name(l.code, 'ta') + ' ' + KE.alias(l.code) + ' ' + l.d + ' dots');
     return s.indexOf(q) >= 0 || (/^\d+$/.test(q) && (l.code.split(/[-x]/).indexOf(q) >= 0));
   }).sort(function (a, b) { return a.d - b.d; });
   var tg = Object.keys(TAGS).filter(function (x) { return !q || norm(x + ' ' + (TAGTA[x] || '')).indexOf(q) >= 0; }).slice(0, 8);
@@ -958,7 +995,7 @@ function suggest() {
     if (!hs.length) return;
     dd.appendChild(el('div', { cls: 'grp', text: groups[g] }));
     hs.forEach(function (l) {
-      var b = el('button', { html: '<span class="mini">' + kolamSVG({ k: 's', i: 'mini' + l.code, L: l.code, s: '' }, { noLines: true, square: true, line: '#f4b942', lw: 1.6 }) + '</span><span><b>' + esc(KE.name(l.code, S.lang)) + '</b><br><small style="color:var(--mu)">' + l.d + ' ' + t('dots') + (!/x/.test(l.code) ? ' · ' + esc(KE.parse(l.code).rows.join('-')) : '') + '</small></span><span class="cnt">' + l.n + '</span>' });
+      var b = el('button', { html: '<span class="mini">' + kolamSVG({ k: 's', i: 'mini' + l.code, L: l.code, s: '' }, { noLines: true, square: true, line: '#f4b942', lw: 1.6 }) + '</span><span><b>' + esc(KE.name(l.code, S.lang)) + '</b><br><small style="color:var(--mu)">' + l.d + ' ' + t('dots') + (!/x/.test(l.code) ? ' · ' + esc(KE.parse(l.code).rows.join('-')) : '') + (KE.alias(l.code) ? ' · ' + esc(KE.alias(l.code)) : '') + '</small></span><span class="cnt">' + l.n + '</span>' });
       b.onmousedown = function (e) { e.preventDefault(); };
       b.onclick = function () { F.layout = l.code; F.q = ''; $('#q').value = ''; dd.classList.add('hide'); $('#q').blur(); renderLibrary(); };
       dd.appendChild(b);
@@ -986,7 +1023,7 @@ function badgesHTML(k) {
   var u = U[k.i] || {}, lv = ['', 'easy', 'medium', 'complex'][k.v || 1], h = '';
   if (k.d) h += '<span class="tagb">' + k.d + ' ' + t('dots') + '</span>';
   h += '<span class="tagb lv' + (k.v || 1) + '">' + t(lv) + '</span>';
-  if (k.k !== 'f' && k.k !== 'p') h += '<span class="tagb">' + (k.n === 1 ? t('oneline') : k.n + ' ' + t('lines')) + '</span>';
+  if ((k.k !== 'f' || k.sk) && k.k !== 'p') h += '<span class="tagb">' + (k.n === 1 ? t('oneline') : k.n + ' ' + t('lines')) + '</span>';
   allTags(k).slice(0, 4).forEach(function (x) { h += '<span class="tagb">' + esc(tagName(x)) + '</span>'; });
   if (u.tries && u.tries.length) h += '<span class="tagb">' + ic('cal', ' style="width:12px;height:12px;vertical-align:-2px"') + ' ' + u.tries.length + '</span>';
   return h;
@@ -1084,7 +1121,9 @@ function toggleDone() {
 function toggleFav() { var k = curK(), u = urec(k.i); u.fav = !u.fav; saveU(k.i); updateTools(); LIBDIRTY = true; }
 
 /* ---------- drawing animation ---------- */
-function stopAnim() { if (BK.anim) { cancelAnimationFrame(BK.anim.raf); BK.anim = null; } var p = $('#player'); if (p) p.classList.add('hide'); var tb = $('#tDraw'); if (tb) tb.classList.remove('on'); var ts = $('#tSteps'); if (ts) ts.classList.remove('on'); }
+var WAKE = null;
+function keepAwake(on) { try { if (on && navigator.wakeLock && !WAKE) navigator.wakeLock.request('screen').then(function (w) { WAKE = w; }).catch(function () {}); else if (!on && WAKE) { WAKE.release(); WAKE = null; } } catch (e) {} }
+function stopAnim() { keepAwake(false); if (BK.anim) { cancelAnimationFrame(BK.anim.raf); BK.anim = null; } var p = $('#player'); if (p) p.classList.add('hide'); var tb = $('#tDraw'); if (tb) tb.classList.remove('on'); var ts = $('#tSteps'); if (ts) ts.classList.remove('on'); }
 function setupAnim(stepMode) {
   var k = curK(), svg = $('#stage .page:last-child svg'); if (!svg || k.k === 'p') return null;
   var paths = $$('path.ks', svg), isF = k.k === 'f';
@@ -1109,11 +1148,20 @@ function setupAnim(stepMode) {
     });
     tmp.remove();
   }
-  var A = { paths: paths, lens: lens, total: total, pos: 0, playing: false, hl: hl, tip: tip, isF: isF, steps: steps, step: -1, stepMode: stepMode, raf: 0, last: 0 };
+  // dots first: put the dots down row by row, like on the floor, then draw the line
+  var dotEls = [], start = 0, kd = svg.querySelector('path.kd');
+  if (!stepMode && !isF && kd) {
+    var dm = model(k), dw = parseFloat(kd.getAttribute('stroke-width')) / 2, dc = kd.getAttribute('stroke');
+    var ds = dm.dots.slice().sort(function (a, b) { return (a[1] - b[1]) || (a[0] - b[0]); });
+    ds.forEach(function (d) { var c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', d[0]); c.setAttribute('cy', d[1]); c.setAttribute('r', dw); c.setAttribute('fill', dc); c.style.opacity = 0; g.insertBefore(c, g.firstChild); dotEls.push(c); });
+    kd.style.display = 'none'; start = -Math.min(4, 0.08 * ds.length) * 2.4;
+  }
+  var A = { dotEls: dotEls, start: start, paths: paths, lens: lens, total: total, pos: start, playing: false, hl: hl, tip: tip, isF: isF, steps: steps, step: -1, stepMode: stepMode, raf: 0, last: 0 };
   return A;
 }
 function drawTo(A, pos) {
   var acc = 0;
+  if (A.dotEls && A.dotEls.length) { var nd = pos >= 0 ? A.dotEls.length : Math.floor(A.dotEls.length * (1 - pos / A.start)); A.dotEls.forEach(function (c, i) { c.style.opacity = i < nd ? 1 : 0; }); }
   A.paths.forEach(function (p, i) {
     var L = A.lens[i], v = Math.max(0, Math.min(L, pos - acc));
     p.style.strokeDashoffset = L - v;
@@ -1121,7 +1169,7 @@ function drawTo(A, pos) {
     if (v > 0 && v < L) { var pt = p.getPointAtLength(v); A.tip.setAttribute('cx', pt.x); A.tip.setAttribute('cy', pt.y); A.tip.style.opacity = 1; }
     acc += L;
   });
-  if (pos >= A.total) A.tip.style.opacity = 0;
+  if (pos >= A.total || pos <= 0) A.tip.style.opacity = 0;
 }
 function playerUI(A) {
   var p = $('#player'); p.classList.remove('hide'); p.innerHTML = '';
@@ -1130,9 +1178,9 @@ function playerUI(A) {
     p.appendChild(el('span', { cls: 'lbl', id: 'stepLbl', style: 'flex:1' }));
     p.appendChild(el('button', { cls: 'ibtn on', html: ic('right'), 'aria-label': 'next', onclick: function () { stepGo(A, A.step + 1); } }));
   } else {
-    var pb = el('button', { cls: 'ibtn on', id: 'pPlay', html: ic('pause'), onclick: function () { if (A.playing) pause(A); else { if (A.pos >= A.total) A.pos = 0; play(A); } } });
+    var pb = el('button', { cls: 'ibtn on', id: 'pPlay', html: ic('pause'), onclick: function () { if (A.playing) pause(A); else { if (A.pos >= A.total) A.pos = A.start || 0; play(A); } } });
     p.appendChild(pb);
-    p.appendChild(el('button', { cls: 'ibtn', html: ic('replay'), 'aria-label': 'replay', onclick: function () { A.pos = 0; drawTo(A, 0); play(A); } }));
+    p.appendChild(el('button', { cls: 'ibtn', html: ic('replay'), 'aria-label': 'replay', onclick: function () { A.pos = A.start || 0; drawTo(A, A.pos); play(A); } }));
     var sp = el('input', { type: 'range', min: '-2', max: '2.6', step: '0.1', value: String(Math.log2(S.speed)), 'aria-label': t('speed') });
     var lb = el('span', { cls: 'lbl', text: t('speed') + ' ' + S.speed.toFixed(S.speed < 1 ? 2 : 1) + '×' });
     sp.oninput = function () { S.speed = Math.round(Math.pow(2, +sp.value) * 100) / 100; lb.textContent = t('speed') + ' ' + S.speed.toFixed(S.speed < 1 ? 2 : 1) + '×'; saveS(); };
@@ -1156,12 +1204,12 @@ function pause(A) { A.playing = false; cancelAnimationFrame(A.raf); var pb = $('
 function toggleDraw() {
   if (BK.anim && !BK.anim.stepMode) { stopAnim(); renderPage(0); return; }
   stopAnim(); renderPage(0); BK.z = { s: 1, x: 0, y: 0 };
-  var A = setupAnim(false); if (!A) return; BK.anim = A; $('#tDraw').classList.add('on'); playerUI(A); drawTo(A, 0); play(A);
+  var A = setupAnim(false); if (!A) return; BK.anim = A; $('#tDraw').classList.add('on'); playerUI(A); drawTo(A, A.pos); play(A); keepAwake(true);
 }
 function toggleSteps() {
   if (BK.anim && BK.anim.stepMode) { stopAnim(); renderPage(0); return; }
   stopAnim(); renderPage(0);
-  var A = setupAnim(true); if (!A) return; BK.anim = A; $('#tSteps').classList.add('on'); playerUI(A); stepGo(A, 0);
+  var A = setupAnim(true); if (!A) return; BK.anim = A; $('#tSteps').classList.add('on'); playerUI(A); stepGo(A, 0); keepAwake(true);
 }
 function stepGo(A, n) {
   n = Math.max(0, Math.min(A.steps.length - 1, n)); A.step = n;
@@ -1314,6 +1362,10 @@ function lookSheet() {
       var bs = el('div', { cls: 'sw' });
       BGS.forEach(function (x) { bs.appendChild(el('button', { cls: 'bgsw bg-' + x[0] + (S.bg === x[0] ? ' on' : ''), text: t(x[0]), onclick: function () { S.bg = x[0]; saveS(); refreshLook(); draw(); } })); });
       b.appendChild(bs);
+      b.appendChild(el('div', { cls: 'h3', text: t('lstyle') }));
+      var lsr = el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' });
+      ['smooth', 'rice', 'glow'].forEach(function (x) { lsr.appendChild(el('button', { cls: 'chip' + ((S.style || 'smooth') === x ? ' on' : ''), text: t('st_' + x), onclick: function () { S.style = x; saveS(); refreshLook(); draw(); } })); });
+      b.appendChild(lsr);
       b.appendChild(el('div', { cls: 'h3', text: t('linec') }));
       var ls = el('div', { cls: 'sw' });
       LINES.forEach(function (c) { ls.appendChild(el('button', { cls: S.line === c ? 'on' : '', style: 'background:' + c, 'aria-label': c, onclick: function () { S.line = c; saveS(); refreshLook(); draw(); } })); });
@@ -1341,7 +1393,7 @@ function moreSheet() {
     items.push(['tag', t('yourtags') + ' · ' + t('cols'), function () { close(); logSheet(k, 'tags'); }]);
     items.push(['print', t('printk'), function () { close(); printKolam(k); }]);
     if (k.L && k.k !== 'f') items.push(['dots', t('dotsheet') + ' · ' + KE.name(k.L, S.lang), function () { close(); printDots(k.L, 1); }]);
-    if (k.L && (k.k === 's' || k.k === 'b')) items.push(['edit', t('editcopy'), function () { close(); openMaker(k.L, KE.decode(k.s, KE.grid(k.L).n), k.k); }]);
+    if (k.L && k.k === 's') items.push(['edit', t('editcopy'), function () { close(); openMaker(k.L, KE.decode(k.s, KE.grid(k.L).n), k.k); }]);
     items.push(['full', t('fullscreen'), function () { close(); var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(function () {}); }]);
     if (k.o) items.push(['trash', t('del'), function () { confirmBox(t('confirmdel')).then(function (y) { if (!y) return; close(); deleteOwn(k); }); }]);
     var l = el('div', { cls: 'list', style: 'padding:0' });
@@ -1416,7 +1468,7 @@ function colourFill(k) {
   var flatBg = (S.bg === 'wood' || S.bg === 'stone') ? 'flat' : S.bg;
   var svg = kolamSVG(k, { square: true, withBg: flatBg !== 'transparent', bg: flatBg === 'flat' ? 'maroon' : flatBg, w: px, h: px });
   if (flatBg === 'flat') svg = svg.replace(/fill="#5c1020"/, 'fill="' + bgColor(S.bg) + '"');
-  if (flatBg === 'transparent') svg = svg.replace('<g>', '<rect x="-999" y="-999" width="9999" height="9999" fill="#ffffff"/><g>');
+  if (flatBg === 'transparent') svg = svg.replace('<g', '<rect x="-999" y="-999" width="9999" height="9999" fill="#ffffff"/><g');
   loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)).then(function (im) { cx.drawImage(im, 0, 0, px, px); });
   cv.addEventListener('click', function (e) {
     var r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * px), y = Math.floor((e.clientY - r.top) / r.height * px);
@@ -1458,12 +1510,43 @@ function flood(cx, n, x0, y0, hex) {
 }
 /* ---------- make your own ---------- */
 var MK = null;
-var MK_LAYOUTS = ['3x3', '4x4', '5x5', '6x6', '7x7', '1-3-5-3-1', '1-3-5-7-5-3-1', '2-4-2', '2-4-6-4-2', '3-5-7-5-3', '1-2-3-2-1', '1-2-3-4-3-2-1', '1-2-3-4-5-4-3-2-1', '3-4-5-4-3', 'H2', 'H3', 'H4', 'T4', 'T5'];
-function openMaker(code, st, style) {
+var MK_LAYOUTS = ['3x3', '4x4', '5x5', '6x6', '7x7', '8x8', '2-4-4-2', '3-5-5-5-3', '2-4-6-6-4-2', '1-3-5-3-1', '1-3-5-7-5-3-1', '2-4-2', '2-4-6-4-2', '3-5-7-5-3', '1-3-5-7-9-7-5-3-1'];
+// draw a kolam's lines one after another, like a hand drawing it
+function animateLines(svg, speedUnit, onEnd) {
+  var paths = $$('path.ks', svg); if (!paths.length) return null;
+  var lens = paths.map(function (p) { return p.getTotalLength(); }), total = lens.reduce(function (a, b) { return a + b; }, 0);
+  paths.forEach(function (p, i) { p.style.strokeDasharray = lens[i] + ' ' + (lens[i] + 1); p.style.strokeDashoffset = lens[i]; p.style.opacity = 1; });
+  var g = svg.querySelector('g'), tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  tip.setAttribute('r', speedUnit > 10 ? 2.2 : 0.12); tip.setAttribute('fill', '#f4b942'); g.appendChild(tip);
+  var pos = 0, last = performance.now(), A = { raf: 0 };
+  function fr(now) {
+    var dt = Math.min(0.1, (now - last) / 1000); last = now; pos += dt * speedUnit * S.speed; var acc = 0;
+    paths.forEach(function (p, i) { var v = Math.max(0, Math.min(lens[i], pos - acc)); p.style.strokeDashoffset = lens[i] - v; if (v > 0 && v < lens[i]) { var q = p.getPointAtLength(v); tip.setAttribute('cx', q.x); tip.setAttribute('cy', q.y); } acc += lens[i]; });
+    if (pos >= total) { tip.remove(); A.raf = 0; if (onEnd) onEnd(); return; }
+    A.raf = requestAnimationFrame(fr);
+  }
+  A.raf = requestAnimationFrame(fr);
+  return A;
+}
+// pinch / wheel / double-tap zoom on an element inside a box
+function zoomable(box, target) {
+  var z = { s: 1, x: 0, y: 0 }, pts = new Map(), g = null, lastTap = 0, on = true;
+  function apply() { target.style.transformOrigin = '0 0'; target.style.transform = 'translate(' + z.x + 'px,' + z.y + 'px) scale(' + z.s + ')'; }
+  function clamp() { var w = box.clientWidth, h = box.clientHeight; if (z.s <= 1) { z.s = 1; z.x = 0; z.y = 0; } z.x = Math.min(0, Math.max(w - w * z.s, z.x)); z.y = Math.min(0, Math.max(h - h * z.s, z.y)); }
+  function rel(e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function at(ns, cx, cy) { ns = Math.max(1, Math.min(8, ns)); var px = (cx - z.x) / z.s, py = (cy - z.y) / z.s; z.s = ns; z.x = cx - px * ns; z.y = cy - py * ns; clamp(); apply(); }
+  box.addEventListener('pointerdown', function (e) { if (!on) return; pts.set(e.pointerId, rel(e)); if (pts.size === 2) { var a = Array.from(pts.values()); g = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), s0: z.s }; } else { var p = rel(e); g = { pan: true, sx: p.x, sy: p.y, x0: z.x, y0: z.y }; var now = Date.now(); if (now - lastTap < 300) at(z.s > 1 ? 1 : 2.5, p.x, p.y); lastTap = now; } });
+  box.addEventListener('pointermove', function (e) { if (!on || !pts.has(e.pointerId) || !g) return; pts.set(e.pointerId, rel(e)); if (pts.size >= 2 && g.d0) { var a = Array.from(pts.values()); at(g.s0 * Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) / g.d0, (a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2); } else if (g.pan && z.s > 1) { var p = rel(e); z.x = g.x0 + p.x - g.sx; z.y = g.y0 + p.y - g.sy; clamp(); apply(); } });
+  function up(e) { pts.delete(e.pointerId); if (!pts.size) g = null; }
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', function (e) { if (!on) return; e.preventDefault(); var p = rel(e); at(z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.x, p.y); }, { passive: false });
+  return { reset: function () { z = { s: 1, x: 0, y: 0 }; apply(); }, enable: function (v) { on = v; if (!v) { z = { s: 1, x: 0, y: 0 }; apply(); } } };
+}
+function openMaker(code, st) {
   code = code || (MK && MK.code) || '5x5';
   var G = KE.grid(code); if (!G) { toast('?'); return; }
-  MK = { code: code, G: G, st: st ? st.slice() : new Array(G.n).fill(0), style: style || 's', sym: true };
-  var F2 = fullFrame(t('mk_title'), function () { MK = null; });
+  MK = { code: code, G: G, st: st ? st.map(function (v) { return v === 1 ? 1 : 0; }) : new Array(G.n).fill(0), sym: true, preview: false, anim: null };
+  var F2 = fullFrame(t('mk_title'), function () { if (MK && MK.anim) cancelAnimationFrame(MK.anim.raf); MK = null; });
   var ctl = el('div', { style: 'display:flex;gap:6px;padding:0 10px 8px;flex-wrap:wrap;align-items:center' });
   var sel = el('select', { cls: 'fld', style: 'flex:1;min-width:130px', 'aria-label': t('mk_layout') });
   var lays = MK_LAYOUTS.slice(); if (lays.indexOf(code) < 0) lays.unshift(code);
@@ -1471,46 +1554,63 @@ function openMaker(code, st, style) {
   sel.onchange = function () { setLayout(sel.value); };
   var cust = el('input', { cls: 'fld', style: 'flex:1;min-width:130px', placeholder: t('mk_custom') });
   cust.onchange = function () { var v = norm(cust.value).replace(/ /g, '-'); if (KE.parse(v)) setLayout(KE.parse(v).code); else toast('?'); };
-  var sty = el('button', { cls: 'chip on', onclick: function () { MK.style = MK.style === 's' ? 'b' : 's'; sty.textContent = MK.style === 's' ? t('sikku') : t('kambi'); draw(); } });
-  sty.textContent = MK.style === 's' ? t('sikku') : t('kambi');
   var sym = el('button', { cls: 'chip on', text: t('mk_sym'), onclick: function () { MK.sym = !MK.sym; sym.classList.toggle('on', MK.sym); } });
-  ctl.appendChild(sel); ctl.appendChild(cust); ctl.appendChild(sty); ctl.appendChild(sym);
-  F2.f.insertBefore(ctl, F2.body);
-  F2.f.insertBefore(el('div', { style: 'padding:0 14px 6px;color:var(--mu);font-size:13px', text: t('mk_help') }), F2.body);
+  var eye = el('button', { cls: 'ibtn', id: 'mkEye', 'aria-label': t('preview'), html: ic('eye'), onclick: function () { setPreview(!MK.preview); } });
+  F2.head.insertBefore(eye, F2.head.lastChild);
+  ctl.appendChild(sel); ctl.appendChild(cust); ctl.appendChild(sym);
+  var help = el('div', { style: 'padding:0 14px 6px;color:var(--mu);font-size:13px', text: t('mk_help') });
+  F2.f.insertBefore(ctl, F2.body); F2.f.insertBefore(help, F2.body);
+  var holder = el('div', { style: 'position:absolute;inset:0' }); F2.body.appendChild(holder);
+  var zm = zoomable(F2.body, holder); zm.enable(false);
   function setLayout(c) { var g = KE.grid(c); if (!g) return; MK.code = c; MK.G = g; MK.st = new Array(g.n).fill(0); draw(); }
+  function kObj() { return { k: 's', i: 'mk', L: MK.code, s: KE.encode(MK.st), o: 1, en: KE.name(MK.code, 'en') + ' · ' + t('your'), ta: KE.name(MK.code, 'ta') + ' · ' + t('your'), d: MK.G.L.dots }; }
   function draw() {
-    var m = KE.build(MK.code, MK.st, MK.style), k = { k: MK.style, i: 'mk', L: MK.code, s: '' };
-    models.set('mk', m);
-    var svg = kolamSVG(k), cs = MK.G.cells, marks = '';
-    MK.G.inner.forEach(function (e) {
+    if (MK.anim) { cancelAnimationFrame(MK.anim.raf); MK.anim = null; }
+    var m = KE.build(MK.code, MK.st, 's'); models.set('mk', m);
+    var svg = kolamSVG(kObj()), cs = MK.G.cells, marks = '';
+    if (!MK.preview) MK.G.inner.forEach(function (e) {
       var v = MK.st[e.i], A = cs[e.s[0][0]], B = cs[e.s[1][0]], dx = (B.x - A.x) * 0.28, dy = (B.y - A.y) * 0.28;
       if (v === 1) marks += '<path d="M' + (e.x - dy) + ' ' + (e.y + dx) + 'L' + (e.x + dy) + ' ' + (e.y - dx) + '" stroke="#f4b942" stroke-width="0.06" opacity=".8"/>';
-      else if (v === 2) marks += '<path d="M' + (e.x - dx) + ' ' + (e.y - dy) + 'L' + (e.x + dx) + ' ' + (e.y + dy) + '" stroke="#29b6f6" stroke-width="0.06" opacity=".8"/>';
+      else marks += '<circle cx="' + e.x + '" cy="' + e.y + '" r="0.035" fill="#29b6f6" opacity=".7"/>';
       marks += '<circle class="mk-edge" cx="' + e.x + '" cy="' + e.y + '" r="0.2" fill="#fff" fill-opacity="0.001"/>';
-      if (!v) marks += '<circle cx="' + e.x + '" cy="' + e.y + '" r="0.035" fill="#f4b942" opacity=".6"/>';
     });
-    F2.body.innerHTML = svg.replace('</g></svg>', '</g><g>' + marks + '</g></svg>');
+    holder.innerHTML = svg.replace('</g></svg>', '</g><g>' + marks + '</g></svg>');
     var st2 = KE.stats(MK.code, MK.st);
     info.textContent = st2.dots + ' ' + t('dots') + ' · ' + (st2.lines === 1 ? t('oneline') : st2.lines + ' ' + t('lines'));
   }
+  function setPreview(v) {
+    MK.preview = v; eye.classList.toggle('on', v); zm.enable(v);
+    ctl.classList.toggle('hide', v); help.classList.toggle('hide', v);
+    editBtns.forEach(function (b) { b.classList.toggle('hide', v); }); prevBtns.forEach(function (b) { b.classList.toggle('hide', !v); });
+    draw();
+  }
   F2.body.addEventListener('click', function (e) {
-    var svg = F2.body.querySelector('svg'); if (!svg) return;
+    if (MK.preview) return;
+    var svg = holder.querySelector('svg'); if (!svg) return;
     var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; var p = pt.matrixTransform(svg.getScreenCTM().inverse());
     var best = null, bd = 0.45;
     MK.G.inner.forEach(function (ed) { var d = Math.hypot(ed.x - p.x, ed.y - p.y); if (d < bd) { bd = d; best = ed; } });
     if (!best) return;
-    var nv = (MK.st[best.i] + 1) % 3, set = [best.i];
+    var nv = MK.st[best.i] ? 0 : 1, set = [best.i];
     if (MK.sym) { set = []; MK.G.sym.forEach(function (sy) { var j = sy.p[best.i]; if (set.indexOf(j) < 0) set.push(j); }); }
     set.forEach(function (j) { MK.st[j] = nv; });
     draw();
   });
   var info = el('div', { style: 'width:100%;text-align:center;color:var(--mu);font-size:13px' });
   F2.foot.appendChild(info);
-  F2.foot.appendChild(el('button', { cls: 'btn', html: ic('dice') + t('mk_random'), onclick: function () {
-    var orb = KE.orbits(MK.G, MK.G.sym), pm = 0.15 + Math.random() * 0.4;
-    orb.forEach(function (o) { var x = Math.random(), v = x < 0.08 ? 2 : x < 0.08 + pm ? 1 : 0; o.forEach(function (i) { MK.st[i] = v; }); }); draw();
-  } }));
-  F2.foot.appendChild(el('button', { cls: 'btn', html: ic('undo') + t('mk_reset'), onclick: function () { MK.st = new Array(MK.G.n).fill(0); draw(); } }));
+  var editBtns = [
+    el('button', { cls: 'btn', html: ic('dice') + t('mk_random'), onclick: function () {
+      var orb = KE.orbits(MK.G, MK.G.sym), pm = 0.08 + Math.random() * 0.25;
+      orb.forEach(function (o) { var v = Math.random() < pm ? 1 : 0; o.forEach(function (i) { MK.st[i] = v; }); }); draw();
+    } }),
+    el('button', { cls: 'btn', html: ic('undo') + t('mk_reset'), onclick: function () { MK.st = new Array(MK.G.n).fill(0); draw(); } })
+  ];
+  var prevBtns = [
+    el('button', { cls: 'btn hide', html: ic('play') + t('drawk'), onclick: function () { zm.reset(); draw(); var svg = holder.querySelector('svg'); MK.anim = animateLines(svg, 2.4); } }),
+    el('button', { cls: 'btn hide', html: ic('share') + t('shareb'), onclick: function () { shareKolam(kObj()); } }),
+    el('button', { cls: 'btn hide', html: ic('edit') + t('editb'), onclick: function () { setPreview(false); } })
+  ];
+  editBtns.concat(prevBtns).forEach(function (b) { F2.foot.appendChild(b); });
   F2.foot.appendChild(el('button', { cls: 'btn pri', html: ic('check') + t('save'), onclick: function () { saveMade(); } }));
   draw();
 }
@@ -1520,8 +1620,8 @@ function saveMade() {
     var tg = el('input', { cls: 'fld', placeholder: t('addtag') + ' (Pongal, Margazhi…)' });
     b.appendChild(nm); b.appendChild(el('div', { style: 'height:8px' })); b.appendChild(tg);
     b.appendChild(el('div', { cls: 'btns' }, [el('button', { cls: 'btn pri', text: t('save'), onclick: function () {
-      var s = KE.stats(MK.code, MK.st), id = uid('u');
-      var rec = { i: id, k: MK.style, L: MK.code, s: KE.encode(MK.st), en: nm.value.trim() || KE.name(MK.code, 'en'), ta: nm.value.trim() || KE.name(MK.code, 'ta'), t: tg.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean), d: s.dots, n: s.lines, x: s.cross, v: KE.level(s.dots, s.lines), created: Date.now() };
+      var s = KE.stats(MK.code, MK.st), id = uid('u'); models.delete(id);
+      var rec = { i: id, k: 's', L: MK.code, s: KE.encode(MK.st), en: nm.value.trim() || KE.name(MK.code, 'en'), ta: nm.value.trim() || KE.name(MK.code, 'ta'), t: tg.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean), d: s.dots, n: s.lines, x: s.cross, v: KE.level(s.dots, s.lines), created: Date.now() };
       OWN[id] = rec; DB.put('own', id, rec); addOwn(rec); indexAll(); LIBDIRTY = true; close(); toast(t('mk_saved'));
     } })]));
   });
@@ -1734,6 +1834,7 @@ function settingsSheet() {
   });
 }
 var WHATSNEW = [
+  ['1.0.1', 'Every kolam redrawn by hand-drawing rules: one smooth line weaving round each dot with round loops, crossings only in the gaps. About 3,850 pulli kolams on straight and diamond dots, studied from real kolam books, no look-alikes. Festival kolams restyled. New default look: thin chalk-white line on a wooden floor. New red floor, rice flour and glow line looks. Slow drawing puts the dots down first, row by row, and the screen stays on while you draw or follow the steps. Make your own: eye button to preview the clean kolam, zoom, slow drawing and share. The search and filters now stay at the top while you scroll.'],
   ['1.0.0', 'First version: 5,000+ pulli kolams (sikku and kambi) on square, in-between and triangle dots, 100 festival kolams, flip book with pinch zoom, slow drawing and step by step, her log with dates, notes and photos, share side by side, tags, collections, practice tracing, colour fill, make your own kolam, dot sheets, Margazhi 30-day challenge, badges, Tamil and English, backup and restore.']
 ];
 function aboutSheet() {
@@ -1791,9 +1892,9 @@ function init() {
     Object.keys(OWN).forEach(function (id) { addOwn(OWN[id]); });
     indexAll(); applyLang(); $('#loading').remove();
   }).catch(function (e) { console.error(e); $('#loading').textContent = 'Could not load kolams. Please check the connection and open again.'; });
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:' && location.pathname.indexOf('/preview/') < 0) navigator.serviceWorker.register('sw.js').catch(function () {});
 }
-window.KF = { go: go, openBook: openBook, get list() { return LIST; }, get all() { return ALL; }, F: function () { return F; }, render: renderLibrary, U: function () { return U; } };
+window.KF = { svg: function (k, o) { return kolamSVG(k, o); }, kname: function (k) { return kName(k); }, go: go, openBook: openBook, get list() { return LIST; }, get all() { return ALL; }, F: function () { return F; }, render: renderLibrary, U: function () { return U; } };
 document.addEventListener('DOMContentLoaded', init);
 })();
 
