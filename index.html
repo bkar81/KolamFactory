@@ -1553,7 +1553,7 @@ function openMaker(code, st) {
   lays.forEach(function (c) { sel.appendChild(el('option', { value: c, text: KE.name(c, S.lang) + ' · ' + KE.parse(c).dots + ' ' + t('dots'), selected: c === code })); });
   sel.onchange = function () { setLayout(sel.value); };
   var cust = el('input', { cls: 'fld', style: 'flex:1;min-width:130px', placeholder: t('mk_custom') });
-  cust.onchange = function () { var v = norm(cust.value).replace(/ /g, '-'); if (KE.parse(v)) setLayout(KE.parse(v).code); else toast('?'); };
+  cust.onchange = function () { var v = norm(cust.value).replace(/ /g, '-'), L = KE.parse(v); if (L && KE.kindOfDots(L.code) !== 'tri') setLayout(L.code); else toast('?'); };
   var sym = el('button', { cls: 'chip on', text: t('mk_sym'), onclick: function () { MK.sym = !MK.sym; sym.classList.toggle('on', MK.sym); } });
   var eye = el('button', { cls: 'ibtn', id: 'mkEye', 'aria-label': t('preview'), html: ic('eye'), onclick: function () { setPreview(!MK.preview); } });
   F2.head.insertBefore(eye, F2.head.lastChild);
